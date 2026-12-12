@@ -11,7 +11,7 @@ export function GridSection() {
 
   return (
     <section
-      id="grid"
+      id="credentials"
       className="py-24 bg-transparent border-b border-[#1a1c2e] relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -152,8 +152,16 @@ export function GridSection() {
             {certificationCatalog.map((cert) => (
               <div
                 key={cert.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => setSelectedCert(cert)}
-                className="bg-[#050508] border border-[#1a1c2e] hover:border-[#6366f1]/80 hover:shadow-[0_0_20px_rgba(99,102,241,0.15)] transition-all duration-200 p-5 flex flex-col justify-between font-mono telemetry-bracket cursor-pointer group"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedCert(cert);
+                  }
+                }}
+                className="bg-[#050508] border border-[#1a1c2e] hover:border-[#6366f1]/80 focus:outline-none focus:border-[#818cf8] hover:shadow-[0_0_20px_rgba(99,102,241,0.18)] transition-all duration-200 p-5 flex flex-col justify-between font-mono telemetry-bracket cursor-pointer group"
               >
                 <div>
                   {/* Certificate Document Header Banner */}
@@ -173,11 +181,11 @@ export function GridSection() {
                         />
                       </svg>
                       <span className="text-[10px] text-[#f8fafc] font-bold uppercase tracking-wider">
-                        CERTIFICATE PREVIEW
+                        CREDENTIAL SUMMARY
                       </span>
                     </div>
                     <span className="text-[9px] text-[#10b981] font-bold uppercase">
-                      VIEW IMAGE
+                      OPEN PREVIEW
                     </span>
                   </div>
 

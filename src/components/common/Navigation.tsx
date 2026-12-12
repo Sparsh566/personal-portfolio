@@ -32,7 +32,7 @@ export function Navigation({ activeSection, onOpenResume }: NavigationProps) {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
-            {/* Left: Driver Identity and Telemetry Status */}
+            {/* Left: Identity and Status */}
             <a
               href="#"
               className="flex items-center space-x-3 group focus:outline-none focus:ring-1 focus:ring-[#ff003f]"
@@ -40,7 +40,7 @@ export function Navigation({ activeSection, onOpenResume }: NavigationProps) {
               <div className="w-2.5 h-7 bg-[#ff003f] transition-transform duration-200 group-hover:scale-y-110 shadow-[0_0_8px_rgba(255,0,63,0.5)]" />
               <div>
                 <span className="font-mono text-xs tracking-widest text-[#818cf8] font-bold block uppercase">
-                  SG // DEV CONTROL
+                  SG // ENGINEERING
                 </span>
                 <span className="font-mono text-sm tracking-tight text-[#f8fafc] font-semibold block">
                   SPARSH GOSWAMI
@@ -74,7 +74,7 @@ export function Navigation({ activeSection, onOpenResume }: NavigationProps) {
               })}
             </nav>
 
-            {/* Right: Quick Telemetry Actions */}
+            {/* Right: Quick Actions */}
             <div className="hidden sm:flex items-center space-x-3">
               <button
                 type="button"
@@ -90,7 +90,7 @@ export function Navigation({ activeSection, onOpenResume }: NavigationProps) {
                 RESUME
               </button>
               <a
-                href="#radio"
+                href="#contact"
                 className="font-mono text-xs tracking-wider uppercase px-4 py-1.5 bg-[#ff2238] text-white font-bold hover:bg-[#ff3d52] transition-all flex items-center space-x-1.5 shadow-[0_0_16px_rgba(255,34,56,0.35)] border border-[#ff2238]"
               >
                 <span>CONTACT</span>
@@ -142,7 +142,7 @@ export function Navigation({ activeSection, onOpenResume }: NavigationProps) {
                 NAVIGATION MENU
               </span>
               <div className="flex items-center space-x-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#10b981] animate-f1-pulse" />
+                <span className="w-2 h-2 rounded-full bg-[#10b981] animate-nocturne-pulse" />
                 <span className="font-mono text-[10px] text-[#9496a8]">ONLINE</span>
               </div>
             </div>
@@ -178,7 +178,7 @@ export function Navigation({ activeSection, onOpenResume }: NavigationProps) {
               VIEW RESUME (PDF)
             </button>
             <a
-              href="#radio"
+              href="#contact"
               onClick={() => setMobileMenuOpen(false)}
               className="w-full block text-center font-mono text-xs tracking-wider uppercase py-3 bg-[#ff003f] text-white font-semibold shadow-lg shadow-[#ff003f]/25"
             >

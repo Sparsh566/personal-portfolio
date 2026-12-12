@@ -30,7 +30,7 @@ export function GarageSection() {
 
   return (
     <section
-      id="garage"
+      id="projects"
       className="py-24 bg-transparent border-b border-[#1a1c2e] relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -66,8 +66,16 @@ export function GarageSection() {
             return (
               <div
                 key={project.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => setSelectedProject(project)}
-                className={`${layoutClass} group cursor-pointer bg-[#050508] border border-[#1a1c2e] hover:border-[#6366f1] transition-all p-6 flex flex-col justify-between telemetry-bracket hover:shadow-[0_0_20px_rgba(99,102,241,0.15)]`}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedProject(project);
+                  }
+                }}
+                className={`${layoutClass} group cursor-pointer bg-[#050508] border border-[#1a1c2e] hover:border-[#6366f1] focus:outline-none focus:border-[#818cf8] transition-all p-6 flex flex-col justify-between telemetry-bracket hover:shadow-[0_0_20px_rgba(99,102,241,0.18)]`}
               >
                 <div>
                   {/* Category & Status Strip */}

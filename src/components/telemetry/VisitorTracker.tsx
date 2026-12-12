@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
+import { TelemetryEventType } from "@/types";
 
 export function trackEvent(
-  eventName: "page_view" | "resume_view" | "cert_view" | "social_click",
+  eventName: TelemetryEventType,
   detail?: string
 ) {
   if (typeof window === "undefined") return;
 
   try {
     const urlParams = new URLSearchParams(window.location.search);
+    const src = urlParams.get("src") || urlParams.get("ref") || "";
     const utmSource = urlParams.get("utm_source") || "";
+    const utmMedium = urlParams.get("utm_medium") || "";
     const utmCampaign = urlParams.get("utm_campaign") || "";
 
     const payload = {
@@ -22,7 +25,9 @@ export function trackEvent(
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown",
       path: window.location.pathname,
       url: window.location.href,
+      src,
       utm_source: utmSource,
+      utm_medium: utmMedium,
       utm_campaign: utmCampaign,
     };
 
@@ -41,14 +46,20 @@ export function trackEvent(
 
 export function VisitorTracker() {
   useEffect(() => {
-    // Avoid double logging on hot reload / same tab navigation session
-    const hasLogged = sessionStorage.getItem("portfolio_telemetry_logged");
+    const urlParams = new URLSearchParams(window.location.search);
+    const sourceKey =
+      urlParams.get("src") ||
+      urlParams.get("utm_source") ||
+      urlParams.get("ref") ||
+      "direct";
+    const storageKey = `nocturne_telemetry_logged_${sourceKey}`;
+    const hasLogged = sessionStorage.getItem(storageKey);
+
     if (!hasLogged) {
       trackEvent("page_view");
-      sessionStorage.setItem("portfolio_telemetry_logged", "true");
+      sessionStorage.setItem(storageKey, "true");
     }
   }, []);
 
   return null;
 }
-

@@ -25,7 +25,7 @@ export function RaceEngineeringSection() {
 
   return (
     <section
-      id="race-engineering"
+      id="featured"
       className="py-24 bg-transparent border-b border-[#1a1c2e] relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -55,7 +55,7 @@ export function RaceEngineeringSection() {
                   key={p.id}
                   type="button"
                   onClick={() => setActiveSectorIndex(index)}
-                  className={`px-4 py-2 uppercase tracking-wider transition-colors flex items-center space-x-2 ${
+                  className={`px-4 py-2 uppercase tracking-wider transition-colors flex items-center space-x-2 cursor-pointer ${
                     isActive
                       ? "bg-[#6366f1] text-white font-bold shadow-md shadow-[#6366f1]/25"
                       : "text-[#9496a8] hover:text-[#f8fafc] hover:bg-[#0f101a]"
@@ -120,7 +120,7 @@ export function RaceEngineeringSection() {
               {/* Technology Stack Chips */}
               <div>
                 <span className="font-mono text-xs tracking-wider text-[#9496a8] uppercase block mb-2">
-                  TELEMETRY STACK
+                  TECH STACK
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {activeProject.techStack.map((tech) => (

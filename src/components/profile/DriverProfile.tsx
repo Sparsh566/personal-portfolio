@@ -1,14 +1,29 @@
 "use client";
 
+import Image from "next/image";
 import { siteConfig } from "@/data/site";
 
 export function DriverProfile() {
   return (
     <section
-      id="profile"
+      id="about"
       className="py-24 bg-transparent border-b border-[#1a1c2e] relative overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Subtle Nocturne Floral Aura */}
+      <div
+        className="hidden lg:block absolute -right-24 top-1/2 -translate-y-1/2 w-[520px] h-[520px] pointer-events-none select-none opacity-25 mix-blend-screen [mask-image:radial-gradient(circle_at_center,black_45%,transparent_80%)] [-webkit-mask-image:radial-gradient(circle_at_center,black_45%,transparent_80%)]"
+        aria-hidden="true"
+      >
+        <Image
+          src="/nocturne-centerpiece.jpg"
+          alt=""
+          width={900}
+          height={900}
+          className="w-full h-full object-contain"
+        />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Identifier */}
         <div className="flex items-center space-x-3 mb-8">
           <span className="w-2 h-6 bg-[#ff003f] shadow-[0_0_8px_rgba(255,0,63,0.5)]" />

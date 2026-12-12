@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { siteConfig } from "@/data/site";
+import { getSiteUrl } from "@/lib/site-url";
 import { VisitorTracker } from "@/components/telemetry/VisitorTracker";
-import { LivePitWallRadar } from "@/components/telemetry/LivePitWallRadar";
+
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   title: siteConfig.title,
   description: siteConfig.description,
-  metadataBase: new URL(siteConfig.url),
+  metadataBase: new URL(siteUrl),
   authors: [{ name: siteConfig.author }],
   creator: siteConfig.author,
   publisher: siteConfig.author,
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: siteConfig.title,
     description: siteConfig.description,
-    url: siteConfig.url,
+    url: siteUrl,
     siteName: siteConfig.name,
     locale: "en_US",
     type: "website",
@@ -39,7 +41,6 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body className="bg-[#000000] text-[#f8fafc] antialiased selection:bg-[#ff003f] selection:text-white">
         <VisitorTracker />
-        <LivePitWallRadar />
         {children}
       </body>
     </html>

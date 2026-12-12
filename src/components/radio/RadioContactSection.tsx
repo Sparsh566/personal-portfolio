@@ -16,10 +16,14 @@ export function RadioContactSection() {
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [responseMessage, setResponseMessage] = useState("");
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(siteConfig.email);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2500);
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(siteConfig.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2500);
+    } catch {
+      // clipboard unavailable
+    }
   };
 
   const mailtoSubject = encodeURIComponent(
@@ -34,11 +38,15 @@ export function RadioContactSection() {
   const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${siteConfig.email}&su=${mailtoSubject}&body=${mailtoBody}`;
   const mailtoUrl = `mailto:${siteConfig.email}?subject=${mailtoSubject}&body=${mailtoBody}`;
 
-  const handleCopyFormattedMessage = () => {
-    const text = `To: ${siteConfig.email}\nSubject: ${formData.subject || "Portfolio Inquiry"}\nFrom: ${formData.name} (${formData.email})\n\n${formData.message}`;
-    navigator.clipboard.writeText(text);
-    setCopiedMessage(true);
-    setTimeout(() => setCopiedMessage(false), 2500);
+  const handleCopyFormattedMessage = async () => {
+    try {
+      const text = `To: ${siteConfig.email}\nSubject: ${formData.subject || "Portfolio Inquiry"}\nFrom: ${formData.name} (${formData.email})\n\n${formData.message}`;
+      await navigator.clipboard.writeText(text);
+      setCopiedMessage(true);
+      setTimeout(() => setCopiedMessage(false), 2500);
+    } catch {
+      // clipboard unavailable
+    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -77,7 +85,7 @@ export function RadioContactSection() {
       console.error("Form submission error:", err);
       setStatus("error");
       setResponseMessage(
-        "Network connection interrupted. Your message is preserved below — click Open in Gmail or Mail App to transmit directly."
+        "Network connection interrupted. Your message is preserved below - click Open in Gmail or Mail App to transmit directly."
       );
     } finally {
       setIsSubmitting(false);
@@ -86,7 +94,7 @@ export function RadioContactSection() {
 
   return (
     <section
-      id="radio"
+      id="contact"
       className="py-24 bg-transparent border-b border-[#1a1c2e] relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

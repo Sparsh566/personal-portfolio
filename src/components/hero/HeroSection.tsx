@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import Image from "next/image";
 import { siteConfig } from "@/data/site";
 import { externalLinks } from "@/data/links";
 
@@ -9,11 +9,8 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
-  const sectionRef = useRef<HTMLElement>(null);
-
   return (
     <section
-      ref={sectionRef}
       id="hero"
       className="relative min-h-[92vh] pt-32 pb-14 flex flex-col justify-between border-b border-[#1a1c2e] overflow-hidden bg-[#000000]"
     >
@@ -27,12 +24,11 @@ export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
 
       {/* Main Editorial Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 w-full relative z-10 flex-1 flex flex-col justify-between">
-        
         {/* Clean Editorial Status Bar */}
         <div className="flex items-center justify-between font-mono text-[11px] tracking-widest text-[#ff2238]/90 uppercase border-b border-[#ff2238]/20 pb-3 select-none">
           <div className="flex items-center space-x-2">
             <span className="w-2 h-2 rounded-full bg-[#ff2238] animate-pulse inline-block" />
-            <span className="font-bold">CLASS OF 2026</span>
+            <span className="font-bold">{siteConfig.classOf}</span>
             <span className="text-[#818cf8] hidden sm:inline">• SYMBIOSIS INSTITUTE OF TECHNOLOGY</span>
           </div>
           <span className="text-[#9496a8] tracking-widest font-mono text-[10px]">
@@ -42,13 +38,12 @@ export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
 
         {/* Hero Body Composition */}
         <div className="relative my-auto py-6 sm:py-10">
-          
-          {/* Giant Display Title */}
+          {/* Giant Display Title (Original Neon Red) */}
           <div className="relative z-10 max-w-4xl">
             <h1 className="text-6xl sm:text-8xl md:text-9xl lg:text-[7.8rem] xl:text-[9.5rem] font-black tracking-tighter text-[#ff2238] uppercase leading-[0.84] select-none drop-shadow-[0_4px_35px_rgba(255,34,56,0.35)]">
               SPARSH<br className="sm:hidden" /> GOSWAMI
             </h1>
-            
+
             {/* Direct Engineering Domain Subtitle */}
             <div className="pt-3 flex items-center space-x-2 font-mono text-xs sm:text-sm tracking-widest text-[#818cf8] uppercase font-bold">
               <span className="w-2 h-2 bg-[#ff2238] inline-block" />
@@ -58,7 +53,6 @@ export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
 
           {/* Lower Left Content & Actions */}
           <div className="relative z-30 pt-6 sm:pt-8 max-w-xl space-y-4">
-            {/* Student Engineer Bio */}
             <p className="text-sm sm:text-base text-[#cbd5e1] max-w-lg leading-relaxed font-sans font-normal">
               3rd Year Computer Science student building intelligent software, AI-powered systems,
               and experimental technology. Working across full stack web development,
@@ -68,10 +62,10 @@ export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
             {/* Action Buttons */}
             <div className="pt-2 flex flex-wrap items-center gap-4 font-mono text-xs tracking-wider">
               <a
-                href="#race-engineering"
+                href="#featured"
                 className="px-6 py-3 bg-[#ff2238] hover:bg-[#ff3d52] text-white font-mono text-xs tracking-wider uppercase font-extrabold transition-all inline-flex items-center space-x-2 border border-[#ff2238] shadow-[0_0_24px_rgba(255,34,56,0.4)] hover:-translate-y-0.5"
               >
-                <span>ENTER ARCHITECTURE</span>
+                <span>EXPLORE PROJECTS</span>
                 <span>&rarr;</span>
               </a>
 
@@ -114,16 +108,17 @@ export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
             </div>
           </div>
 
-          {/* Plant Shifted to Right Flank (Clean, Uncluttered, Non-overlapping) */}
+          {/* Plant Shifted to Right Flank */}
           <div className="absolute -bottom-6 -right-6 sm:right-0 lg:right-4 xl:right-10 w-[280px] sm:w-[420px] lg:w-[540px] xl:w-[620px] pointer-events-none select-none z-10 mix-blend-screen opacity-90 [mask-image:radial-gradient(circle_at_center,black_65%,transparent_96%)] [-webkit-mask-image:radial-gradient(circle_at_center,black_65%,transparent_96%)]">
-            <img
+            <Image
               src="/nocturne-plant.jpg"
               alt="Nocturne Bioluminescent Plant"
+              width={900}
+              height={1200}
+              priority
               className="w-full h-auto object-contain filter contrast-125 brightness-110 animate-float-subtle drop-shadow-[0_0_60px_rgba(99,102,241,0.5)]"
-              loading="eager"
             />
           </div>
-
         </div>
 
         {/* Footer Technical Credentials Strip */}
@@ -131,7 +126,7 @@ export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
           <div className="p-3.5 bg-[#050508]/80 border border-[#1a1c2e] telemetry-bracket">
             <span className="font-mono text-[10px] text-[#ff2238] uppercase tracking-wider block font-bold">INTELLECTUAL PROPERTY</span>
             <div className="text-xl font-bold font-mono text-white mt-1">02 PATENTS PUBLISHED</div>
-            <p className="text-xs text-[#9496a8] mt-1 font-sans">Hardware safety interlock & spatial vision analytics.</p>
+            <p className="text-xs text-[#9496a8] mt-1 font-sans">Autonomous hazard rover & blockchain tender systems.</p>
           </div>
 
           <div className="p-3.5 bg-[#050508]/80 border border-[#1a1c2e] telemetry-bracket">
@@ -143,10 +138,9 @@ export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
           <div className="p-3.5 bg-[#050508]/80 border border-[#1a1c2e] telemetry-bracket">
             <span className="font-mono text-[10px] text-[#818cf8] uppercase tracking-wider block font-bold">ACADEMIC STANDING</span>
             <div className="text-xl font-bold font-mono text-white mt-1">3RD YEAR B.TECH</div>
-            <p className="text-xs text-[#9496a8] mt-1 font-sans">CSE (AI & ML) — Symbiosis Institute of Technology.</p>
+            <p className="text-xs text-[#9496a8] mt-1 font-sans">CSE (AI & ML), Symbiosis Institute of Technology.</p>
           </div>
         </div>
-
       </div>
     </section>
   );

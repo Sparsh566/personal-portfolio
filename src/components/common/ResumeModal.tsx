@@ -15,33 +15,40 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
   const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
       }
     };
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-      trackEvent("resume_view");
-    }
+    window.addEventListener("keydown", handleKeyDown);
+    trackEvent("resume_view");
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, onClose]);
 
-  const handleCopyLink = () => {
-    const fullUrl = `${window.location.origin}${externalLinks.resume}`;
-    navigator.clipboard.writeText(fullUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2500);
+  const handleCopyLink = async () => {
+    try {
+      const fullUrl = `${window.location.origin}${externalLinks.resume}`;
+      await navigator.clipboard.writeText(fullUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      // clipboard unavailable
+    }
   };
 
   if (!isOpen) return null;
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Sparsh Goswami Resume"
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
       onClick={onClose}
     >
@@ -63,7 +70,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-[#f8fafc] mt-1 font-sans">
-              Sparsh Goswami — Resume
+              Sparsh Goswami - Resume
             </h3>
           </div>
 
@@ -209,7 +216,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                     B.Tech CSE (Artificial Intelligence & Machine Learning)
                   </div>
                   <div className="text-[11px] text-[#9496a8]">
-                    Current Standing: 2024 – Present (Class of 2028) // Nagpur, India
+                    Current Standing: 2024 - Present (Class of 2028) // Nagpur, India
                   </div>
                 </div>
 

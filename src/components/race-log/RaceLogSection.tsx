@@ -34,7 +34,7 @@ export function RaceLogSection() {
 
   return (
     <section
-      id="race-log"
+      id="experience"
       className="py-24 bg-transparent border-b border-[#1a1c2e] relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
