@@ -2,8 +2,19 @@
 
 import Image from "next/image";
 import { siteConfig } from "@/data/site";
+import { SiteSettingsData } from "@/types";
 
-export function DriverProfile() {
+interface DriverProfileProps {
+  settings?: SiteSettingsData;
+}
+
+export function DriverProfile({ settings }: DriverProfileProps = {}) {
+  const institute = settings?.educationInstitute || siteConfig.educationInstitute;
+  const degree = settings?.degree || siteConfig.degree;
+  const academicYear = settings?.academicYear || siteConfig.academicYear;
+  const stats = settings?.stats || siteConfig.stats;
+  const statement = settings?.aboutStatement || "Building systems, not just projects.";
+
   return (
     <section
       id="about"
@@ -39,7 +50,7 @@ export function DriverProfile() {
           {/* Main Statement & Narrative */}
           <div className="lg:col-span-7 space-y-6">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#f8fafc]">
-              Building systems, not just projects.
+              {statement}
             </h2>
 
             <div className="space-y-4 text-[#9496a8] text-base sm:text-lg leading-relaxed">
@@ -67,13 +78,13 @@ export function DriverProfile() {
               <div>
                 <span className="text-[#9496a8] block uppercase">INSTITUTION</span>
                 <span className="text-[#f8fafc] font-semibold block mt-0.5">
-                  {siteConfig.educationInstitute}
+                  {institute}
                 </span>
               </div>
               <div>
                 <span className="text-[#9496a8] block uppercase">DEGREE & STATUS</span>
                 <span className="text-[#f8fafc] font-semibold block mt-0.5">
-                  {siteConfig.degree} ({siteConfig.academicYear})
+                  {degree} ({academicYear})
                 </span>
               </div>
             </div>
@@ -91,7 +102,7 @@ export function DriverProfile() {
                 {/* Metric 1 */}
                 <div className="p-4 bg-[#0a0b12] border border-[#1a1c2e] hover:border-[#6366f1] transition-colors">
                   <span className="font-mono text-3xl sm:text-4xl font-extrabold text-[#f8fafc] block">
-                    {siteConfig.stats.projectsCount}
+                    {stats.projectsCount}
                   </span>
                   <span className="font-mono text-[11px] tracking-wider text-[#818cf8] uppercase font-bold mt-1 block">
                     PROJECTS & SYSTEMS
@@ -104,7 +115,7 @@ export function DriverProfile() {
                 {/* Metric 2 */}
                 <div className="p-4 bg-[#0a0b12] border border-[#1a1c2e] hover:border-[#10b981]/50 transition-colors">
                   <span className="font-mono text-3xl sm:text-4xl font-extrabold text-[#10b981] block">
-                    {siteConfig.stats.patentsCount}
+                    {stats.patentsCount}
                   </span>
                   <span className="font-mono text-[11px] tracking-wider text-[#10b981] uppercase font-bold mt-1 block">
                     PUBLISHED PATENTS
@@ -117,7 +128,7 @@ export function DriverProfile() {
                 {/* Metric 3 */}
                 <div className="p-4 bg-[#0a0b12] border border-[#1a1c2e] hover:border-[#6366f1]/50 transition-colors">
                   <span className="font-mono text-3xl sm:text-4xl font-extrabold text-[#6366f1] block">
-                    {siteConfig.stats.internshipsCount}
+                    {stats.internshipsCount}
                   </span>
                   <span className="font-mono text-[11px] tracking-wider text-[#818cf8] uppercase font-bold mt-1 block">
                     INTERNSHIPS
@@ -130,7 +141,7 @@ export function DriverProfile() {
                 {/* Metric 4 */}
                 <div className="p-4 bg-[#0a0b12] border border-[#1a1c2e] hover:border-[#818cf8]/50 transition-colors">
                   <span className="font-mono text-2xl sm:text-3xl font-extrabold text-[#818cf8] block">
-                    {siteConfig.stats.hackathonFinalist}
+                    {stats.hackathonFinalist}
                   </span>
                   <span className="font-mono text-[11px] tracking-wider text-[#6366f1] uppercase font-bold mt-1 block">
                     NATIONAL FINALIST

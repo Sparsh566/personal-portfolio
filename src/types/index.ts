@@ -91,7 +91,16 @@ export interface CertificationItem {
   type?: "udemy" | "infosys" | "redhat";
 }
 
-export type TelemetryEventType = "page_view" | "resume_view" | "cert_view" | "contact";
+export type TelemetryEventType =
+  | "page_view"
+  | "resume_view"
+  | "resume_download"
+  | "project_view"
+  | "cert_view"
+  | "outbound_click"
+  | "tracking_redirect"
+  | "contact_submit"
+  | "contact";
 
 export type TrackingSourceChannel =
   | "linkedin"
@@ -131,10 +140,154 @@ export interface VisitorLogEntry {
 
 export interface TrackedLinkRecord {
   id: string;
+  slug?: string;
   label: string;
   channel: TrackingSourceChannel;
   campaign: string;
+  company?: string;
+  medium?: string;
   section: string;
   url: string;
+  isActive?: boolean;
+  expiresAt?: string | null;
+  notes?: string;
   createdAt: number;
+}
+
+export interface SiteSettingsData {
+  siteName: string;
+  siteTitle: string;
+  siteDescription: string;
+  location: string;
+  availabilityStatus: string;
+  educationInstitute: string;
+  degree: string;
+  academicYear: string;
+  classOf: string;
+  email: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  repoUrl: string;
+  heroHeadline: string;
+  heroSubtitle: string;
+  heroBio: string;
+  heroCtaLabel: string;
+  heroCtaHref: string;
+  aboutStatement: string;
+  stats: {
+    projectsCount: string;
+    patentsCount: string;
+    internshipsCount: string;
+    hackathonFinalist: string;
+  };
+  navItems: { label: string; href: string; hint: string }[];
+}
+
+export interface PublicPortfolioData {
+  settings: SiteSettingsData;
+  featuredProjects: FeaturedProject[];
+  otherProjects: GarageProject[];
+  skillCategories: SkillCategory[];
+  internships: ExperienceItem[];
+  leadership: ExperienceItem[];
+  achievements: ExperienceItem[];
+  patents: PatentItem[];
+  certifications: CertificationItem[];
+  resumeUrl: string;
+  source: "supabase" | "static-fallback";
+}
+
+export interface CmsProjectRecord {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  tagline: string;
+  summary: string;
+  tech_stack: string[];
+  features: string[];
+  metrics: { label: string; value: string }[];
+  links: { demo?: string; github?: string };
+  patent_id: string | null;
+  achievement: string | null;
+  special_type: "f1-telemetry" | "patent" | "standard";
+  project_status: "prototype" | "in_development" | "deployed";
+  is_featured: boolean;
+  display_order: number;
+  status: "draft" | "published" | "archived";
+  updated_at: string;
+}
+
+export interface CmsSkillRecord {
+  id: string;
+  slug: string;
+  cluster: string;
+  subsystem: string;
+  items: string[];
+  display_order: number;
+  status: "draft" | "published" | "archived";
+}
+
+export interface CmsExperienceRecord {
+  id: string;
+  slug: string;
+  section_group: "internship" | "leadership" | "achievement";
+  role: string;
+  organization: string;
+  period: string;
+  entry_type: string;
+  location: string;
+  summary: string;
+  bullets: string[];
+  tags: string[];
+  display_order: number;
+  status: "draft" | "published" | "archived";
+}
+
+export interface CmsCredentialRecord {
+  id: string;
+  slug: string;
+  kind: "patent" | "certification";
+  title: string;
+  issuer: string;
+  issue_date: string;
+  credential_id: string | null;
+  verify_url: string | null;
+  topics: string[];
+  metadata: Record<string, unknown>;
+  display_order: number;
+  status: "draft" | "published" | "archived";
+}
+
+export interface ResumeVersionRecord {
+  id: string;
+  label: string;
+  variant: string;
+  storage_path: string;
+  file_size_bytes: number | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface MediaAssetRecord {
+  id: string;
+  filename: string;
+  bucket: string;
+  storage_path: string;
+  category: string;
+  alt_text: string;
+  mime_type: string;
+  size_bytes: number;
+  created_at: string;
+  public_url?: string;
+}
+
+export interface ContactMessageRecord {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: "unread" | "read" | "archived";
+  created_at: string;
 }

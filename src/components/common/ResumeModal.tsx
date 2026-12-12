@@ -4,15 +4,19 @@ import { useEffect, useState } from "react";
 import { siteConfig } from "@/data/site";
 import { externalLinks } from "@/data/links";
 import { trackEvent } from "@/components/telemetry/VisitorTracker";
+import { SiteSettingsData } from "@/types";
 
 interface ResumeModalProps {
   isOpen: boolean;
+  settings?: SiteSettingsData;
   onClose: () => void;
 }
 
-export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
+export function ResumeModal({ isOpen, settings, onClose }: ResumeModalProps) {
   const [activeTab, setActiveTab] = useState<"viewer" | "highlights">("viewer");
   const [copiedLink, setCopiedLink] = useState(false);
+  const candidateName = settings?.siteName || siteConfig.name;
+  const candidateEmail = settings?.email || siteConfig.email;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -70,7 +74,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
               </span>
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-[#f8fafc] mt-1 font-sans">
-              Sparsh Goswami - Resume
+              {candidateName} - Resume
             </h3>
           </div>
 
@@ -78,8 +82,9 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
             {/* Direct Download Button */}
             <a
-              href={externalLinks.resume}
+              href={`${externalLinks.resume}?download=1`}
               download="Sparsh_Goswami_Resume.pdf"
+              onClick={() => trackEvent("resume_download")}
               className="px-3.5 py-1.5 bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold transition-colors inline-flex items-center space-x-1.5 border border-[#6366f1] shadow-md shadow-[#6366f1]/25"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -153,7 +158,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
           {activeTab === "viewer" ? (
             <div className="w-full h-full min-h-[500px] flex flex-col">
               <object
-                data="/resume.pdf#view=FitH"
+                data={`${externalLinks.resume}#view=FitH`}
                 type="application/pdf"
                 className="w-full flex-1 min-h-[550px] bg-[#0a0b12]"
               >
@@ -172,8 +177,9 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                   </p>
                   <div className="flex flex-wrap gap-3 justify-center pt-2 font-mono text-xs">
                     <a
-                      href={externalLinks.resume}
+                      href={`${externalLinks.resume}?download=1`}
                       download="Sparsh_Goswami_Resume.pdf"
+                      onClick={() => trackEvent("resume_download")}
                       className="px-5 py-2.5 bg-[#ff003f] hover:bg-[#ff2a5b] text-white font-bold uppercase transition-colors shadow-md shadow-[#ff003f]/25"
                     >
                       DOWNLOAD RESUME (PDF)
@@ -276,8 +282,9 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                   Full detailed career timeline and internship references available in PDF.
                 </span>
                 <a
-                  href={externalLinks.resume}
+                  href={`${externalLinks.resume}?download=1`}
                   download="Sparsh_Goswami_Resume.pdf"
+                  onClick={() => trackEvent("resume_download")}
                   className="px-4 py-2 bg-[#ff003f] hover:bg-[#ff2a5b] text-white font-bold transition-colors shadow-md shadow-[#ff003f]/25"
                 >
                   DOWNLOAD COMPLETE PDF
@@ -290,7 +297,7 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
         {/* Modal Footer */}
         <div className="flex items-center justify-between pt-3 font-mono text-[10px] sm:text-xs text-[#9496a8]">
           <span>
-            SPARSH GOSWAMI // {siteConfig.email}
+            {candidateName.toUpperCase()} {"//"} {candidateEmail}
           </span>
           <button
             type="button"

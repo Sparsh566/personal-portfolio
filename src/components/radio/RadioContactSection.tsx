@@ -2,8 +2,19 @@
 
 import { useState, FormEvent } from "react";
 import { siteConfig } from "@/data/site";
+import { SiteSettingsData } from "@/types";
 
-export function RadioContactSection() {
+interface RadioContactSectionProps {
+  settings?: SiteSettingsData;
+}
+
+export function RadioContactSection({ settings }: RadioContactSectionProps = {}) {
+  const contactEmail = settings?.email || siteConfig.email;
+  const contactName = settings?.siteName || siteConfig.name;
+  const contactLocation = (settings?.location || siteConfig.location).toUpperCase();
+  const githubUrl = settings?.githubUrl || siteConfig.github;
+  const linkedinUrl = settings?.linkedinUrl || siteConfig.linkedin;
+
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedMessage, setCopiedMessage] = useState(false);
   const [formData, setFormData] = useState({
@@ -18,7 +29,7 @@ export function RadioContactSection() {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(siteConfig.email);
+      await navigator.clipboard.writeText(contactEmail);
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2500);
     } catch {
@@ -35,12 +46,12 @@ export function RadioContactSection() {
     `Name: ${formData.name || "N/A"}\nEmail: ${formData.email || "N/A"}\n\nMessage:\n${formData.message || "(No message entered)"}`
   );
 
-  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${siteConfig.email}&su=${mailtoSubject}&body=${mailtoBody}`;
-  const mailtoUrl = `mailto:${siteConfig.email}?subject=${mailtoSubject}&body=${mailtoBody}`;
+  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${contactEmail}&su=${mailtoSubject}&body=${mailtoBody}`;
+  const mailtoUrl = `mailto:${contactEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
 
   const handleCopyFormattedMessage = async () => {
     try {
-      const text = `To: ${siteConfig.email}\nSubject: ${formData.subject || "Portfolio Inquiry"}\nFrom: ${formData.name} (${formData.email})\n\n${formData.message}`;
+      const text = `To: ${contactEmail}\nSubject: ${formData.subject || "Portfolio Inquiry"}\nFrom: ${formData.name} (${formData.email})\n\n${formData.message}`;
       await navigator.clipboard.writeText(text);
       setCopiedMessage(true);
       setTimeout(() => setCopiedMessage(false), 2500);
@@ -118,7 +129,7 @@ export function RadioContactSection() {
                   Get in Touch
                 </h2>
                 <p className="text-sm sm:text-base text-[#9496a8] leading-relaxed mt-2">
-                  Send a message directly to my email inbox (<span className="text-[#818cf8] font-mono">{siteConfig.email}</span>). Whether it is an internship
+                  Send a message directly to my email inbox (<span className="text-[#818cf8] font-mono">{contactEmail}</span>). Whether it is an internship
                   opportunity, technical collaboration, or project inquiry, I will get back to you promptly.
                 </p>
               </div>
@@ -311,7 +322,7 @@ export function RadioContactSection() {
                   DIRECT EMAIL INBOX
                 </span>
                 <div className="text-base font-bold text-[#818cf8] break-all">
-                  {siteConfig.email}
+                  {contactEmail}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
@@ -350,11 +361,11 @@ export function RadioContactSection() {
                 <div className="space-y-2 text-[#9496a8]">
                   <div className="flex justify-between">
                     <span>RECIPIENT:</span>
-                    <span className="text-[#f8fafc] font-bold">SPARSH GOSWAMI</span>
+                    <span className="text-[#f8fafc] font-bold">{contactName.toUpperCase()}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>LOCATION:</span>
-                    <span className="text-[#f8fafc]">NAGPUR, INDIA</span>
+                    <span className="text-[#f8fafc]">{contactLocation}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>RESPONSE TIME:</span>
@@ -368,7 +379,7 @@ export function RadioContactSection() {
 
                 <div className="pt-3 border-t border-[#1a1c2e] flex flex-wrap gap-2">
                   <a
-                    href={siteConfig.github}
+                    href={githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 text-center py-2 border border-[#1a1c2e] hover:border-[#6366f1] text-[#9496a8] hover:text-white transition-colors bg-[#050508]"
@@ -376,7 +387,7 @@ export function RadioContactSection() {
                     GITHUB
                   </a>
                   <a
-                    href={siteConfig.linkedin}
+                    href={linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 text-center py-2 border border-[#1a1c2e] hover:border-[#6366f1] text-[#9496a8] hover:text-white transition-colors bg-[#050508]"

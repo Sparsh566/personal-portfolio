@@ -1,9 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { internshipsData, leadershipData, achievementsData } from "@/data/experience";
+import {
+  internshipsData as defaultInternships,
+  leadershipData as defaultLeadership,
+  achievementsData as defaultAchievements,
+} from "@/data/experience";
+import { ExperienceItem } from "@/types";
 
-export function RaceLogSection() {
+interface RaceLogSectionProps {
+  internships?: ExperienceItem[];
+  leadership?: ExperienceItem[];
+  achievements?: ExperienceItem[];
+}
+
+export function RaceLogSection({
+  internships,
+  leadership,
+  achievements,
+}: RaceLogSectionProps = {}) {
+  const internshipsData =
+    internships && internships.length > 0 ? internships : defaultInternships;
+  const leadershipData =
+    leadership && leadership.length > 0 ? leadership : defaultLeadership;
+  const achievementsData =
+    achievements && achievements.length > 0 ? achievements : defaultAchievements;
   const [selectedFilter, setSelectedFilter] = useState<string>("ALL");
 
   const filterOptions = [

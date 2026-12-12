@@ -3,12 +3,32 @@
 import Image from "next/image";
 import { siteConfig } from "@/data/site";
 import { externalLinks } from "@/data/links";
+import { SiteSettingsData } from "@/types";
 
 interface HeroSectionProps {
+  settings?: SiteSettingsData;
   onOpenResume?: () => void;
 }
 
-export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
+export function HeroSection({ settings, onOpenResume }: HeroSectionProps = {}) {
+  const classOf = settings?.classOf || siteConfig.classOf;
+  const institute = (settings?.educationInstitute || siteConfig.educationInstitute).toUpperCase();
+  const headline = settings?.heroHeadline || siteConfig.callsign;
+  const headlineParts = headline.trim().split(/\s+/);
+  const firstWord = headlineParts[0] || "SPARSH";
+  const restWords = headlineParts.slice(1).join(" ") || "GOSWAMI";
+  const subtitle = settings?.heroSubtitle || "AI // SOFTWARE // SYSTEMS ENGINEERING";
+  const bio =
+    settings?.heroBio ||
+    "3rd Year Computer Science student building intelligent software, AI-powered systems, and experimental technology. Working across full stack web development, applied machine learning, hardware telemetry, and distributed architectures.";
+  const ctaLabel = settings?.heroCtaLabel || "EXPLORE PROJECTS";
+  const ctaHref = settings?.heroCtaHref || "#featured";
+  const githubUrl = settings?.githubUrl || siteConfig.github;
+  const academicYear = (settings?.academicYear || siteConfig.academicYear).toUpperCase();
+  const patentsCount = settings?.stats?.patentsCount || siteConfig.stats.patentsCount;
+  const hackathonFinalist =
+    settings?.stats?.hackathonFinalist || siteConfig.stats.hackathonFinalist;
+
   return (
     <section
       id="hero"
@@ -28,8 +48,8 @@ export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
         <div className="flex items-center justify-between font-mono text-[11px] tracking-widest text-[#ff2238]/90 uppercase border-b border-[#ff2238]/20 pb-3 select-none">
           <div className="flex items-center space-x-2">
             <span className="w-2 h-2 rounded-full bg-[#ff2238] animate-pulse inline-block" />
-            <span className="font-bold">{siteConfig.classOf}</span>
-            <span className="text-[#818cf8] hidden sm:inline">• SYMBIOSIS INSTITUTE OF TECHNOLOGY</span>
+            <span className="font-bold">{classOf}</span>
+            <span className="text-[#818cf8] hidden sm:inline">• {institute}</span>
           </div>
           <span className="text-[#9496a8] tracking-widest font-mono text-[10px]">
             21.1458° N, 79.0882° E
@@ -41,31 +61,29 @@ export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
           {/* Giant Display Title (Original Neon Red) */}
           <div className="relative z-10 max-w-4xl">
             <h1 className="text-6xl sm:text-8xl md:text-9xl lg:text-[7.8rem] xl:text-[9.5rem] font-black tracking-tighter text-[#ff2238] uppercase leading-[0.84] select-none drop-shadow-[0_4px_35px_rgba(255,34,56,0.35)]">
-              SPARSH<br className="sm:hidden" /> GOSWAMI
+              {firstWord}<br className="sm:hidden" /> {restWords}
             </h1>
 
             {/* Direct Engineering Domain Subtitle */}
             <div className="pt-3 flex items-center space-x-2 font-mono text-xs sm:text-sm tracking-widest text-[#818cf8] uppercase font-bold">
               <span className="w-2 h-2 bg-[#ff2238] inline-block" />
-              <span>AI // SOFTWARE // SYSTEMS ENGINEERING</span>
+              <span>{subtitle}</span>
             </div>
           </div>
 
           {/* Lower Left Content & Actions */}
           <div className="relative z-30 pt-6 sm:pt-8 max-w-xl space-y-4">
             <p className="text-sm sm:text-base text-[#cbd5e1] max-w-lg leading-relaxed font-sans font-normal">
-              3rd Year Computer Science student building intelligent software, AI-powered systems,
-              and experimental technology. Working across full stack web development,
-              applied machine learning, hardware telemetry, and distributed architectures.
+              {bio}
             </p>
 
             {/* Action Buttons */}
             <div className="pt-2 flex flex-wrap items-center gap-4 font-mono text-xs tracking-wider">
               <a
-                href="#featured"
+                href={ctaHref}
                 className="px-6 py-3 bg-[#ff2238] hover:bg-[#ff3d52] text-white font-mono text-xs tracking-wider uppercase font-extrabold transition-all inline-flex items-center space-x-2 border border-[#ff2238] shadow-[0_0_24px_rgba(255,34,56,0.4)] hover:-translate-y-0.5"
               >
-                <span>EXPLORE PROJECTS</span>
+                <span>{ctaLabel}</span>
                 <span>&rarr;</span>
               </a>
 
@@ -97,7 +115,7 @@ export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
               </button>
 
               <a
-                href={siteConfig.github}
+                href={githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-5 py-3 border border-[#1a1c2e] hover:border-[#6366f1] text-[#9496a8] hover:text-white font-mono text-xs tracking-wider uppercase transition-all inline-flex items-center space-x-2 bg-[#080910] hover:bg-[#0d0f1a] hover:-translate-y-0.5"
@@ -125,19 +143,19 @@ export function HeroSection({ onOpenResume }: HeroSectionProps = {}) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-[#1a1c2e] relative z-30">
           <div className="p-3.5 bg-[#050508]/80 border border-[#1a1c2e] telemetry-bracket">
             <span className="font-mono text-[10px] text-[#ff2238] uppercase tracking-wider block font-bold">INTELLECTUAL PROPERTY</span>
-            <div className="text-xl font-bold font-mono text-white mt-1">02 PATENTS PUBLISHED</div>
+            <div className="text-xl font-bold font-mono text-white mt-1">{patentsCount} PATENTS PUBLISHED</div>
             <p className="text-xs text-[#9496a8] mt-1 font-sans">Autonomous hazard rover & blockchain tender systems.</p>
           </div>
 
           <div className="p-3.5 bg-[#050508]/80 border border-[#1a1c2e] telemetry-bracket">
             <span className="font-mono text-[10px] text-[#818cf8] uppercase tracking-wider block font-bold">NATIONAL RECOGNITION</span>
-            <div className="text-xl font-bold font-mono text-white mt-1">TOP 30 FINALIST</div>
+            <div className="text-xl font-bold font-mono text-white mt-1">{hackathonFinalist} FINALIST</div>
             <p className="text-xs text-[#9496a8] mt-1 font-sans">Union Bank of India IDEA 2.0 National Hackathon.</p>
           </div>
 
           <div className="p-3.5 bg-[#050508]/80 border border-[#1a1c2e] telemetry-bracket">
             <span className="font-mono text-[10px] text-[#818cf8] uppercase tracking-wider block font-bold">ACADEMIC STANDING</span>
-            <div className="text-xl font-bold font-mono text-white mt-1">3RD YEAR B.TECH</div>
+            <div className="text-xl font-bold font-mono text-white mt-1">{academicYear} B.TECH</div>
             <p className="text-xs text-[#9496a8] mt-1 font-sans">CSE (AI & ML), Symbiosis Institute of Technology.</p>
           </div>
         </div>

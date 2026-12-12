@@ -1,9 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { skillCategories } from "@/data/skills";
+import { skillCategories as defaultSkillCategories } from "@/data/skills";
+import { SkillCategory } from "@/types";
 
-export function TelemetrySection() {
+interface TelemetrySectionProps {
+  categories?: SkillCategory[];
+}
+
+export function TelemetrySection({ categories }: TelemetrySectionProps = {}) {
+  const skillCategories =
+    categories && categories.length > 0 ? categories : defaultSkillCategories;
   const [selectedCluster, setSelectedCluster] = useState<string>("ALL");
 
   const filteredClusters =
