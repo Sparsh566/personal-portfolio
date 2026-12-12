@@ -90,3 +90,51 @@ export interface CertificationItem {
   topics: string[];
   type?: "udemy" | "infosys" | "redhat";
 }
+
+export type TelemetryEventType = "page_view" | "resume_view" | "cert_view" | "contact";
+
+export type TrackingSourceChannel =
+  | "linkedin"
+  | "resume"
+  | "github"
+  | "email"
+  | "twitter"
+  | "other"
+  | "direct";
+
+export interface VisitorLogEntry {
+  id: string;
+  timestamp: number;
+  formattedTime?: string;
+  actionHeading?: string;
+  location: string;
+  city?: string;
+  country?: string;
+  org?: string;
+  source: string;
+  sourceChannel?: TrackingSourceChannel;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  event: TelemetryEventType;
+  detail?: string;
+  device: string;
+  browser: string;
+  os?: string;
+  screen?: string;
+  timezone?: string;
+  pageUrl?: string;
+  referrerUrl?: string;
+  maskedIp: string;
+  mapsLink?: string;
+}
+
+export interface TrackedLinkRecord {
+  id: string;
+  label: string;
+  channel: TrackingSourceChannel;
+  campaign: string;
+  section: string;
+  url: string;
+  createdAt: number;
+}
