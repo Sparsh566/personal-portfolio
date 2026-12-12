@@ -1,6 +1,6 @@
 "use client";
 
-import { VisitorLogEntry } from "@/app/api/telemetry/visit/route";
+import { VisitorLogEntry } from "@/types";
 
 interface VisitorMailCardProps {
   entry: VisitorLogEntry;
@@ -141,7 +141,7 @@ export function VisitorMailCard({ entry, isCurrentUser = false }: VisitorMailCar
             PAGE PATH:
           </span>
           <span className="text-[#6366f1] break-all mt-0.5 sm:mt-0">
-            {entry.pageUrl || "https://sparsh-portfolio-coral.vercel.app/"}
+            {entry.pageUrl || "/"}
           </span>
         </div>
 
@@ -166,10 +166,10 @@ export function VisitorMailCard({ entry, isCurrentUser = false }: VisitorMailCar
         </div>
       </div>
 
-      {/* Footer matching email */}
+      {/* Footer */}
       <div className="pt-3 mt-3 border-t border-[#141624] text-[10px] text-[#9496a8] text-center flex flex-col sm:flex-row items-center justify-between gap-1">
-        <span>Automated Pit-Wall Telemetry System // sparshgoswami.dev</span>
-        <span className="text-[#ff003f] font-bold">STATUS: VERIFIED RECORD</span>
+        <span>Nocturne Private Telemetry</span>
+        <span className="text-[#818cf8] font-bold">STATUS: RECORDED</span>
       </div>
     </div>
   );
