@@ -262,9 +262,9 @@ export function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
                     </span>
                   </div>
                   <div className="p-3 bg-[#0f101a] border border-[#1a1c2e]">
-                    <span className="text-[#f8fafc] font-bold block mb-1">CLOUD, WEB3 & IOT</span>
+                    <span className="text-[#f8fafc] font-bold block mb-1">CLOUD & WEB3</span>
                     <span className="text-[#9496a8] text-[11px] leading-relaxed">
-                      Bedrock, S3, Athena, PostgreSQL, MySQL, Flow Blockchain, IPFS, ESP32
+                      Amazon Bedrock, S3, Athena, PostgreSQL, MySQL, Flow Blockchain, IPFS
                     </span>
                   </div>
                 </div>
