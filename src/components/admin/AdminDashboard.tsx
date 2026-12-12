@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { VisitorMailCard } from "@/components/telemetry/VisitorMailCard";
+import { runSeedPortfolioAction } from "@/app/admin/actions";
 import { siteConfig } from "@/data/site";
 import {
   TrackedLinkRecord,
@@ -11,6 +12,7 @@ import {
 } from "@/types";
 
 type StorageBackend = "upstash-kv" | "local-file" | "memory";
+type AuthMode = "supabase" | "passphrase" | "unconfigured";
 
 const CHANNEL_PRESETS: {
   id: TrackingSourceChannel;
@@ -36,11 +38,17 @@ const TARGET_SECTIONS = [
 
 export function AdminDashboard() {
   const [authLoading, setAuthLoading] = useState(true);
+  const [authMode, setAuthMode] = useState<AuthMode>("unconfigured");
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [adminDbReady, setAdminDbReady] = useState(false);
   const [configured, setConfigured] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
+  const [seedStatus, setSeedStatus] = useState<string | null>(null);
+  const [seeding, setSeeding] = useState(false);
 
   const [visitors, setVisitors] = useState<VisitorLogEntry[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -94,6 +102,9 @@ export function AdminDashboard() {
     fetch("/api/admin/auth", { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
+        if (data?.mode) setAuthMode(data.mode);
+        setAdminEmail(data?.adminEmail || null);
+        setAdminDbReady(Boolean(data?.adminDbReady));
         setConfigured(Boolean(data?.configured));
         setAuthenticated(Boolean(data?.authenticated));
         if (data?.authenticated) {
@@ -106,14 +117,16 @@ export function AdminDashboard() {
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
-    if (!password) return;
+    if (!password || (authMode === "supabase" && !loginEmail)) return;
     setLoggingIn(true);
     setAuthError("");
     try {
+      const payload =
+        authMode === "supabase" ? { email: loginEmail, password } : { password };
       const res = await fetch("/api/admin/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -121,12 +134,30 @@ export function AdminDashboard() {
         return;
       }
       setPassword("");
+      setAdminEmail(data?.adminEmail || null);
       setAuthenticated(true);
       await fetchDashboardData();
     } catch {
       setAuthError("Network error during sign-in.");
     } finally {
       setLoggingIn(false);
+    }
+  };
+
+  const handleSeedDatabase = async () => {
+    setSeeding(true);
+    setSeedStatus(null);
+    try {
+      const result = await runSeedPortfolioAction();
+      if (result.ok) {
+        setSeedStatus(
+          `Seeded idempotently: ${JSON.stringify(result.summary || {})}`
+        );
+      } else {
+        setSeedStatus(`Seed error: ${result.error}`);
+      }
+    } finally {
+      setSeeding(false);
     }
   };
 
@@ -300,31 +331,57 @@ export function AdminDashboard() {
           {!configured ? (
             <div className="p-4 bg-[#0f101a] border border-[#ff003f]/60 font-mono text-xs space-y-2">
               <div className="text-[#ff003f] font-bold uppercase">
-                ADMIN_PASSWORD NOT CONFIGURED
+                ADMIN AUTH NOT CONFIGURED
               </div>
               <p className="text-[#cbd5e1] leading-relaxed font-sans">
-                Add <code className="text-[#818cf8]">ADMIN_PASSWORD</code> to{" "}
-                <code className="text-[#818cf8]">.env.local</code> (and your Vercel
-                Environment Variables), then restart the server to unlock this console.
+                Add <code className="text-[#818cf8]">NEXT_PUBLIC_SUPABASE_URL</code> +{" "}
+                <code className="text-[#818cf8]">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
+                (or <code className="text-[#818cf8]">ADMIN_PASSWORD</code>) to{" "}
+                <code className="text-[#818cf8]">.env.local</code> and Vercel, then restart.
               </p>
             </div>
           ) : (
             <form onSubmit={handleLogin} className="space-y-4 font-mono text-xs">
+              {authMode === "supabase" && (
+                <div>
+                  <label
+                    htmlFor="admin-email"
+                    className="block text-[#9496a8] uppercase mb-1.5 font-bold"
+                  >
+                    OWNER EMAIL (SUPABASE AUTH)
+                  </label>
+                  <input
+                    id="admin-email"
+                    type="email"
+                    required
+                    autoFocus
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="owner@example.com"
+                    className="w-full px-3.5 py-2.5 bg-[#0a0b12] border border-[#1a1c2e] text-[#f8fafc] focus:border-[#6366f1] focus:outline-none text-sm font-sans"
+                  />
+                </div>
+              )}
+
               <div>
                 <label
                   htmlFor="admin-password"
                   className="block text-[#9496a8] uppercase mb-1.5 font-bold"
                 >
-                  ADMIN PASSPHRASE
+                  {authMode === "supabase" ? "PASSWORD" : "ADMIN PASSPHRASE"}
                 </label>
                 <input
                   id="admin-password"
                   type="password"
                   required
-                  autoFocus
+                  autoFocus={authMode !== "supabase"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter ADMIN_PASSWORD"
+                  placeholder={
+                    authMode === "supabase"
+                      ? "Enter Supabase account password"
+                      : "Enter ADMIN_PASSWORD"
+                  }
                   className="w-full px-3.5 py-2.5 bg-[#0a0b12] border border-[#1a1c2e] text-[#f8fafc] focus:border-[#6366f1] focus:outline-none text-sm font-sans"
                 />
               </div>
@@ -364,12 +421,20 @@ export function AdminDashboard() {
         {/* Top Bar */}
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#1a1c2e] pb-6">
           <div>
-            <div className="flex items-center space-x-2 font-mono text-xs text-[#818cf8] font-bold uppercase tracking-widest">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#818cf8] font-bold uppercase tracking-widest">
               <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
               <span>NOCTURNE // PRIVATE ADMIN CONSOLE</span>
               <span className="px-2 py-0.5 bg-[#0f101a] border border-[#1a1c2e] text-[10px] text-[#9496a8]">
+                AUTH: {authMode.toUpperCase()}
+              </span>
+              <span className="px-2 py-0.5 bg-[#0f101a] border border-[#1a1c2e] text-[10px] text-[#9496a8]">
                 STORE: {backend.toUpperCase()}
               </span>
+              {adminEmail && (
+                <span className="px-2 py-0.5 bg-[#0f101a] border border-[#1a1c2e] text-[10px] text-[#10b981] lowercase">
+                  {adminEmail}
+                </span>
+              )}
             </div>
             <h1 className="text-3xl font-bold text-[#f8fafc] mt-1">
               Visitor Telemetry & Tracked Link Studio
@@ -377,6 +442,16 @@ export function AdminDashboard() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+            {adminDbReady && (
+              <button
+                type="button"
+                onClick={handleSeedDatabase}
+                disabled={seeding}
+                className="px-3.5 py-2 border border-[#10b981]/50 hover:bg-[#10b981]/15 text-[#10b981] transition-colors cursor-pointer"
+              >
+                {seeding ? "SEEDING DB..." : "SEED SUPABASE DB"}
+              </button>
+            )}
             <Link
               href="/"
               className="px-3.5 py-2 border border-[#1a1c2e] hover:border-[#6366f1] text-[#cbd5e1] hover:text-white bg-[#050508] transition-colors"
@@ -400,6 +475,12 @@ export function AdminDashboard() {
             </button>
           </div>
         </header>
+
+        {seedStatus && (
+          <div className="p-4 bg-[#0a0b12] border border-[#10b981]/50 font-mono text-xs text-[#10b981]">
+            {seedStatus}
+          </div>
+        )}
 
         {backend === "memory" && (
           <div className="p-4 bg-[#0a0b12] border border-[#818cf8]/40 font-mono text-xs text-[#cbd5e1]">
