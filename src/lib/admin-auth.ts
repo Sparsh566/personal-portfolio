@@ -1,8 +1,12 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { getSupabaseEnv, isSupabaseConfigured } from "./supabase/config";
+import { createSupabaseServerClient } from "./supabase/server";
 
 export const ADMIN_COOKIE_NAME = "nocturne_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+
+export type AdminAuthMode = "supabase" | "passphrase" | "unconfigured";
 
 function getAdminPassword(): string | null {
   const pw = process.env.ADMIN_PASSWORD?.trim();
@@ -17,8 +21,14 @@ function getSigningSecret(): string | null {
   return crypto.createHash("sha256").update(`nocturne-admin:${pw}`).digest("hex");
 }
 
+export function getAdminAuthMode(): AdminAuthMode {
+  if (isSupabaseConfigured()) return "supabase";
+  if (getAdminPassword()) return "passphrase";
+  return "unconfigured";
+}
+
 export function isAdminConfigured(): boolean {
-  return getAdminPassword() !== null;
+  return getAdminAuthMode() !== "unconfigured";
 }
 
 export function verifyAdminPassword(candidate: string): boolean {
@@ -64,11 +74,43 @@ export function verifyAdminSessionToken(token: string | undefined | null): boole
   return crypto.timingSafeEqual(sigBuf, expectedBuf);
 }
 
+export async function getAuthenticatedAdminUser(): Promise<{
+  id: string;
+  email?: string;
+} | null> {
+  const mode = getAdminAuthMode();
+
+  if (mode === "supabase") {
+    try {
+      const supabase = await createSupabaseServerClient();
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data?.user) return null;
+
+      const { adminUid } = getSupabaseEnv();
+      if (adminUid && data.user.id !== adminUid) {
+        return null;
+      }
+
+      return { id: data.user.id, email: data.user.email };
+    } catch {
+      return null;
+    }
+  }
+
+  if (mode === "passphrase") {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
+    if (verifyAdminSessionToken(token)) {
+      return { id: "local-passphrase-admin" };
+    }
+  }
+
+  return null;
+}
+
 export async function isAuthenticatedAdmin(): Promise<boolean> {
-  if (!isAdminConfigured()) return false;
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  return verifyAdminSessionToken(token);
+  const user = await getAuthenticatedAdminUser();
+  return user !== null;
 }
 
 export function getAdminCookieOptions() {
