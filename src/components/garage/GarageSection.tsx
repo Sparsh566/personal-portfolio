@@ -89,8 +89,8 @@ export function GarageSection() {
                         PATENT {project.patentId}
                       </span>
                     ) : isF1 ? (
-                      <span className="px-2 py-0.5 bg-[#ff003f]/10 text-[#ff003f] border border-[#ff003f]/30 text-[10px] animate-pulse">
-                        LIVE TELEMETRY
+                      <span className="px-2 py-0.5 bg-[#ff003f]/10 text-[#ff003f] border border-[#ff003f]/30 text-[10px]">
+                        SIMULATED TRACE
                       </span>
                     ) : (
                       <span className="text-[10px] text-[#9496a8]">

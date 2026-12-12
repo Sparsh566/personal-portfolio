@@ -92,7 +92,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           {project.specialType === "f1-telemetry" && (
             <div>
               <span className="font-mono text-xs tracking-wider text-[#ff003f] uppercase block mb-2 font-bold">
-                LIVE TELEMETRY TRACES
+                SIMULATED TELEMETRY PREVIEW (SAMPLE DATA)
               </span>
               <F1TelemetryViewer />
             </div>
