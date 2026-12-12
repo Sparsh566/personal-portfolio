@@ -13,6 +13,7 @@ import { GridSection } from "@/components/grid/GridSection";
 import { RadioContactSection } from "@/components/radio/RadioContactSection";
 import { Footer } from "@/components/common/Footer";
 import { ResumeModal } from "@/components/common/ResumeModal";
+import { PublicPortfolioData } from "@/types";
 
 const SECTION_IDS = [
   "hero",
@@ -25,7 +26,11 @@ const SECTION_IDS = [
   "contact",
 ];
 
-export function PortfolioShell() {
+interface PortfolioShellProps {
+  data: PublicPortfolioData;
+}
+
+export function PortfolioShell({ data }: PortfolioShellProps) {
   useLenis();
 
   const [activeSection, setActiveSection] = useState("hero");
@@ -75,30 +80,43 @@ export function PortfolioShell() {
       {/* Top Navigation */}
       <Navigation
         activeSection={activeSection}
+        settings={data.settings}
         onOpenResume={() => setIsResumeOpen(true)}
       />
 
       {/* Main Content */}
       <main className="relative z-10">
-        <HeroSection onOpenResume={() => setIsResumeOpen(true)} />
-        <DriverProfile />
-        <RaceEngineeringSection />
-        <GarageSection />
-        <TelemetrySection />
-        <RaceLogSection />
-        <GridSection />
-        <RadioContactSection />
+        <HeroSection
+          settings={data.settings}
+          onOpenResume={() => setIsResumeOpen(true)}
+        />
+        <DriverProfile settings={data.settings} />
+        <RaceEngineeringSection projects={data.featuredProjects} />
+        <GarageSection projects={data.otherProjects} />
+        <TelemetrySection categories={data.skillCategories} />
+        <RaceLogSection
+          internships={data.internships}
+          leadership={data.leadership}
+          achievements={data.achievements}
+        />
+        <GridSection
+          settings={data.settings}
+          patents={data.patents}
+          certifications={data.certifications}
+        />
+        <RadioContactSection settings={data.settings} />
       </main>
 
       {/* Footer */}
       <div className="relative z-10">
-        <Footer />
+        <Footer settings={data.settings} />
       </div>
 
       {/* Interactive Resume Preview & Download Modal */}
       {isResumeOpen && (
         <ResumeModal
           isOpen={isResumeOpen}
+          settings={data.settings}
           onClose={() => setIsResumeOpen(false)}
         />
       )}

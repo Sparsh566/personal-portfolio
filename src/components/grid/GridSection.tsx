@@ -1,12 +1,31 @@
 "use client";
 
 import { useState } from "react";
-import { patentCatalog, certificationCatalog } from "@/data/certifications";
+import {
+  patentCatalog as defaultPatents,
+  certificationCatalog as defaultCerts,
+} from "@/data/certifications";
 import { siteConfig } from "@/data/site";
-import { CertificationItem } from "@/types";
+import { CertificationItem, PatentItem, SiteSettingsData } from "@/types";
 import { CertificateModal } from "./CertificateModal";
 
-export function GridSection() {
+interface GridSectionProps {
+  settings?: SiteSettingsData;
+  patents?: PatentItem[];
+  certifications?: CertificationItem[];
+}
+
+export function GridSection({
+  settings,
+  patents,
+  certifications,
+}: GridSectionProps = {}) {
+  const patentCatalog = patents && patents.length > 0 ? patents : defaultPatents;
+  const certificationCatalog =
+    certifications && certifications.length > 0 ? certifications : defaultCerts;
+  const institute = settings?.educationInstitute || siteConfig.educationInstitute;
+  const degree = settings?.degree || siteConfig.degree;
+  const academicYear = settings?.academicYear || siteConfig.academicYear;
   const [selectedCert, setSelectedCert] = useState<CertificationItem | null>(null);
 
   return (
@@ -45,12 +64,12 @@ export function GridSection() {
                 ACADEMIC FOUNDATION
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-[#f8fafc] mt-1">
-                {siteConfig.educationInstitute}
+                {institute}
               </h3>
             </div>
             <div className="font-mono text-xs text-right">
               <span className="text-[#f8fafc] font-semibold block">B.TECH PROGRAM</span>
-              <span className="text-[#10b981] block">CURRENT: 3RD YEAR</span>
+              <span className="text-[#10b981] block">CURRENT: {academicYear.toUpperCase()}</span>
             </div>
           </div>
 
@@ -58,7 +77,7 @@ export function GridSection() {
             <div>
               <span className="text-[#9496a8] uppercase block">DEGREE PROGRAM</span>
               <span className="text-sm text-[#f8fafc] font-semibold mt-1 block">
-                {siteConfig.degree} ({siteConfig.academicYear})
+                {degree} ({academicYear})
               </span>
               <p className="text-xs text-[#9496a8] mt-2 font-sans leading-relaxed">
                 Focused coursework in Data Structures, Object-Oriented Programming,

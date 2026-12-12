@@ -1,28 +1,57 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { z } from "zod";
 import { escapeHtml, sanitizeHeaderValue } from "@/lib/sanitize";
 import { getSiteHost } from "@/lib/site-url";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseAdminConfigured } from "@/lib/supabase/config";
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1, "Name is required.").max(120),
+  email: z.string().trim().email("Valid email is required.").max(200),
+  subject: z.string().trim().max(200).optional().default(""),
+  message: z.string().trim().min(1, "Message is required.").max(5000),
+});
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const rawName = typeof body?.name === "string" ? body.name.trim() : "";
-    const rawEmail = typeof body?.email === "string" ? body.email.trim() : "";
-    const rawSubject = typeof body?.subject === "string" ? body.subject.trim() : "";
-    const rawMessage = typeof body?.message === "string" ? body.message.trim() : "";
+    const rawBody = await request.json().catch(() => ({}));
+    const parsed = contactSchema.safeParse(rawBody);
 
-    if (!rawName || !rawEmail || !rawMessage) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Name, email, and message are required fields." },
+        { error: parsed.error.issues[0]?.message || "Invalid contact submission." },
         { status: 400 }
       );
     }
 
-    if (rawName.length > 120 || rawEmail.length > 200 || rawSubject.length > 200 || rawMessage.length > 5000) {
-      return NextResponse.json(
-        { error: "Message exceeds allowed field length." },
-        { status: 400 }
-      );
+    const { name: rawName, email: rawEmail, subject: rawSubject, message: rawMessage } =
+      parsed.data;
+
+    let savedToDb = false;
+    if (isSupabaseAdminConfigured()) {
+      try {
+        const supabase = createSupabaseAdminClient();
+        const { error: dbErr } = await supabase.from("contact_messages").insert({
+          name: rawName,
+          email: rawEmail,
+          subject: rawSubject || "General Inquiry",
+          message: rawMessage,
+          status: "unread",
+        });
+
+        if (!dbErr) {
+          savedToDb = true;
+          await supabase.from("analytics_events").insert({
+            event_type: "contact_submit",
+            page_path: "/#contact",
+            source_channel: "direct",
+            detail: rawSubject || "Contact form message",
+          });
+        }
+      } catch {
+        // non-blocking fallback to email delivery
+      }
     }
 
     const safeHeaderName = sanitizeHeaderValue(rawName, 80) || "Portfolio Visitor";
@@ -37,10 +66,9 @@ export async function POST(request: Request) {
     const gmailUser = process.env.GMAIL_USER || "1774.sparsh@gmail.com";
     const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
 
-    let delivered = false;
+    let deliveredEmail = false;
     let providerError = "";
 
-    // Send via Gmail SMTP if GMAIL_APP_PASSWORD is set in server environment
     if (gmailAppPassword) {
       try {
         const transporter = nodemailer.createTransport({
@@ -61,7 +89,7 @@ export async function POST(request: Request) {
           text: `New portfolio contact message\n\nName: ${rawName}\nEmail: ${rawEmail}\nSubject: ${rawSubject || "General Inquiry"}\n\nMessage:\n${rawMessage}`,
           html: `
             <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #1a1c2e; border-radius: 8px; background-color: #050508; color: #f8fafc;">
-              <div style="border-bottom: 2px solid #6366f1; padding-bottom: 12px; margin-bottom: 20px;">
+              <div style="border-bottom: 2px solid #ff003f; padding-bottom: 12px; margin-bottom: 20px;">
                 <h2 style="color: #f8fafc; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.025em;">PORTFOLIO DIRECT INBOX DISPATCH</h2>
                 <p style="color: #9496a8; margin: 4px 0 0 0; font-size: 12px; font-family: monospace;">RECEIVED VIA ${escapeHtml(getSiteHost().toUpperCase())}</p>
               </div>
@@ -73,7 +101,7 @@ export async function POST(request: Request) {
                 </tr>
                 <tr>
                   <td style="padding: 6px 0; color: #9496a8; text-transform: uppercase;">Email:</td>
-                  <td style="padding: 6px 0;"><a href="mailto:${encodeURIComponent(rawEmail)}" style="color: #818cf8; text-decoration: none; font-weight: bold;">${safeHtmlEmail}</a></td>
+                  <td style="padding: 6px 0;"><a href="mailto:${encodeURIComponent(rawEmail)}" style="color: #ff2238; text-decoration: none; font-weight: bold;">${safeHtmlEmail}</a></td>
                 </tr>
                 <tr>
                   <td style="padding: 6px 0; color: #9496a8; text-transform: uppercase;">Topic:</td>
@@ -81,7 +109,7 @@ export async function POST(request: Request) {
                 </tr>
               </table>
 
-              <div style="background-color: #0f101a; border-left: 4px solid #6366f1; padding: 16px; border-radius: 4px; margin-bottom: 20px;">
+              <div style="background-color: #0f101a; border-left: 4px solid #ff003f; padding: 16px; border-radius: 4px; margin-bottom: 20px;">
                 <p style="margin: 0; color: #f8fafc; white-space: pre-wrap; font-size: 14px; line-height: 1.6;">${safeHtmlMessage}</p>
               </div>
 
@@ -92,7 +120,7 @@ export async function POST(request: Request) {
           `,
         });
 
-        delivered = true;
+        deliveredEmail = true;
       } catch (smtpErr: unknown) {
         const errMessage = smtpErr instanceof Error ? smtpErr.message : String(smtpErr);
         console.error("Gmail SMTP error:", errMessage);
@@ -100,7 +128,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // Pre-calculate instant 1-click fallback links
     const mailtoSubject = encodeURIComponent(
       rawSubject ? `[Portfolio] ${rawSubject}` : `[Portfolio] Message from ${rawName}`
     );
@@ -110,7 +137,7 @@ export async function POST(request: Request) {
     const mailtoUrl = `mailto:${gmailUser}?subject=${mailtoSubject}&body=${mailtoBody}`;
     const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${gmailUser}&su=${mailtoSubject}&body=${mailtoBody}`;
 
-    if (!delivered) {
+    if (!deliveredEmail && !savedToDb) {
       return NextResponse.json(
         {
           success: false,
@@ -126,7 +153,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `Your message has been dispatched directly to Sparsh's inbox (${gmailUser}).`,
+      message: deliveredEmail
+        ? `Your message has been delivered to Sparsh's inbox (${gmailUser}).`
+        : "Your message has been saved to Sparsh's private admin inbox.",
     });
   } catch (error) {
     console.error("Contact API Error:", error);

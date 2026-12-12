@@ -1,14 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { featuredProjects } from "@/data/projects";
+import { featuredProjects as defaultFeaturedProjects } from "@/data/projects";
+import { FeaturedProject } from "@/types";
 import { NivaasVisual } from "./VisualPanels/NivaasVisual";
 import { TaskFlowVisual } from "./VisualPanels/TaskFlowVisual";
 import { CustomerPulseVisual } from "./VisualPanels/CustomerPulseVisual";
 
-export function RaceEngineeringSection() {
+interface RaceEngineeringSectionProps {
+  projects?: FeaturedProject[];
+}
+
+export function RaceEngineeringSection({ projects }: RaceEngineeringSectionProps = {}) {
+  const featuredProjects =
+    projects && projects.length > 0 ? projects : defaultFeaturedProjects;
   const [activeSectorIndex, setActiveSectorIndex] = useState(0);
-  const activeProject = featuredProjects[activeSectorIndex];
+  const safeIndex = activeSectorIndex < featuredProjects.length ? activeSectorIndex : 0;
+  const activeProject = featuredProjects[safeIndex];
 
   const renderVisual = (id: string) => {
     switch (id) {
@@ -79,9 +87,11 @@ export function RaceEngineeringSection() {
               {/* Category Strip */}
               <div className="flex items-center justify-between border-b border-[#1a1c2e] pb-3 font-mono text-xs">
                 <span className="text-[#818cf8] font-bold tracking-wider">
-                  TOP 0{activeSectorIndex + 1} {"//"} {activeProject.category}
+                  TOP 0{safeIndex + 1} {"//"} {activeProject.category}
                 </span>
-                <span className="text-[#9496a8]">PROJECT 0{activeSectorIndex + 1} OF 03</span>
+                <span className="text-[#9496a8]">
+                  PROJECT 0{safeIndex + 1} OF 0{featuredProjects.length}
+                </span>
               </div>
 
               {/* Title & Tagline */}

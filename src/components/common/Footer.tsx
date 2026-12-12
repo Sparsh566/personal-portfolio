@@ -2,8 +2,15 @@
 
 import Link from "next/link";
 import { externalLinks } from "@/data/links";
+import { SiteSettingsData } from "@/types";
 
-export function Footer() {
+interface FooterProps {
+  settings?: SiteSettingsData;
+}
+
+export function Footer({ settings }: FooterProps) {
+  const repoUrl = settings?.repoUrl || externalLinks.repo;
+  const displayName = (settings?.siteName || "Sparsh Goswami").toUpperCase();
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -17,7 +24,7 @@ export function Footer() {
             <div className="w-2 h-4 bg-[#ff003f]" />
             <div>
               <span className="text-[#f8fafc] font-bold block">
-                SPARSH GOSWAMI // 2026
+                {displayName} {"//"} 2026
               </span>
               <span className="text-[10px] text-[#9496a8] block">
                 COMPUTER SCIENCE ENGINEERING (AI & ML)
@@ -35,7 +42,7 @@ export function Footer() {
             <span>HOST: VERCEL EDGE</span>
             <span className="text-[#1a1c2e]">|</span>
             <a
-              href={externalLinks.repo}
+              href={repoUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-[#818cf8] transition-colors"

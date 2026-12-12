@@ -3,15 +3,19 @@
 import { useState, useEffect } from "react";
 import { siteConfig } from "@/data/site";
 import { externalLinks } from "@/data/links";
+import { SiteSettingsData } from "@/types";
 
 interface NavigationProps {
   activeSection: string;
+  settings?: SiteSettingsData;
   onOpenResume?: () => void;
 }
 
-export function Navigation({ activeSection, onOpenResume }: NavigationProps) {
+export function Navigation({ activeSection, settings, onOpenResume }: NavigationProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const navItems = settings?.navItems || siteConfig.navItems;
+  const displayName = (settings?.siteName || siteConfig.name).toUpperCase();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -43,7 +47,7 @@ export function Navigation({ activeSection, onOpenResume }: NavigationProps) {
                   SG // ENGINEERING
                 </span>
                 <span className="font-mono text-sm tracking-tight text-[#f8fafc] font-semibold block">
-                  SPARSH GOSWAMI
+                  {displayName}
                 </span>
               </div>
               <div className="hidden md:flex items-center space-x-1.5 ml-4 pl-4 border-l border-white/10">
@@ -56,7 +60,7 @@ export function Navigation({ activeSection, onOpenResume }: NavigationProps) {
 
             {/* Desktop Navigation Links */}
             <nav className="hidden lg:flex items-center space-x-1 font-mono text-xs tracking-wider">
-              {siteConfig.navItems.map((item) => {
+              {navItems.map((item) => {
                 const isActive = activeSection === item.href.replace("#", "");
                 return (
                   <a
@@ -148,7 +152,7 @@ export function Navigation({ activeSection, onOpenResume }: NavigationProps) {
             </div>
 
             <nav className="flex flex-col space-y-2">
-              {siteConfig.navItems.map((item) => (
+              {navItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}

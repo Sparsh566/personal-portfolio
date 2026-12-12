@@ -3,9 +3,27 @@
 import { useEffect } from "react";
 import { TelemetryEventType } from "@/types";
 
+function getSessionId(): string {
+  try {
+    const key = "nocturne_session_id";
+    let id = sessionStorage.getItem(key);
+    if (!id) {
+      id =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      sessionStorage.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return "";
+  }
+}
+
 export function trackEvent(
   eventName: TelemetryEventType,
-  detail?: string
+  detail?: string,
+  projectSlug?: string
 ) {
   if (typeof window === "undefined") return;
 
@@ -19,6 +37,8 @@ export function trackEvent(
     const payload = {
       event: eventName,
       detail: detail || "",
+      projectSlug,
+      sessionId: getSessionId(),
       referrer: document.referrer || "Direct",
       screen: `${window.screen.width}x${window.screen.height}`,
       language: navigator.language || "en",

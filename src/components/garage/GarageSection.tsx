@@ -1,11 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { garageProjects } from "@/data/projects";
+import { garageProjects as defaultGarageProjects } from "@/data/projects";
 import { GarageProject } from "@/types";
 import { ProjectModal } from "./ProjectModal";
 
-export function GarageSection() {
+interface GarageSectionProps {
+  projects?: GarageProject[];
+}
+
+export function GarageSection({ projects }: GarageSectionProps = {}) {
+  const garageProjects =
+    projects && projects.length > 0 ? projects : defaultGarageProjects;
   const [selectedProject, setSelectedProject] = useState<GarageProject | null>(null);
 
   // Layout classes map to create an asymmetric, varied engineering grid

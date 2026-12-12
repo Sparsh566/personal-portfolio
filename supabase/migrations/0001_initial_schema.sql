@@ -239,9 +239,10 @@ ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_audit_logs ENABLE ROW LEVEL SECURITY;
 
 -- Explicit Grants (because auto-grant is OFF)
-GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT SELECT ON public.site_settings, public.projects, public.skill_categories, public.experience, public.credentials, public.resume_versions TO anon, authenticated;
-GRANT ALL ON public.admin_profiles, public.site_settings, public.projects, public.skill_categories, public.experience, public.credentials, public.resume_versions, public.media_assets, public.tracking_links, public.analytics_events, public.contact_messages, public.admin_audit_logs TO authenticated;
+GRANT ALL ON public.admin_profiles, public.site_settings, public.projects, public.skill_categories, public.experience, public.credentials, public.resume_versions, public.media_assets, public.tracking_links, public.analytics_events, public.contact_messages, public.admin_audit_logs TO authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated, service_role;
 
 -- Public Read Policies (Published / Active rows ONLY)
 DROP POLICY IF EXISTS "public_read_site_settings" ON public.site_settings;
