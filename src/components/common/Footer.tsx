@@ -11,7 +11,7 @@ export function Footer() {
     <footer className="bg-[#000000] border-t border-[#1a1c2e] py-12 font-mono text-xs text-[#9496a8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Left: Driver and License */}
+          {/* Left: Identity */}
           <div className="flex items-center space-x-3">
             <div className="w-2 h-4 bg-[#ff003f]" />
             <div>
@@ -37,19 +37,19 @@ export function Footer() {
               href={externalLinks.repo}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#6366f1] transition-colors"
+              className="hover:text-[#818cf8] transition-colors"
             >
               SOURCE REPO
             </a>
           </div>
 
-          {/* Right: Return to Pit Wall */}
+          {/* Right: Back to Top */}
           <button
             type="button"
             onClick={scrollToTop}
             className="px-3 py-1.5 border border-[#1a1c2e] hover:border-[#6366f1] hover:text-[#818cf8] text-[#f8fafc] text-[10px] uppercase tracking-wider transition-colors flex items-center space-x-1 cursor-pointer bg-[#050508]"
           >
-            <span>PIT WALL TOP</span>
+            <span>BACK TO TOP</span>
             <span aria-hidden="true">&uarr;</span>
           </button>
         </div>

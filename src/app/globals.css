@@ -51,14 +51,14 @@ body {
 }
 
 /* Deep Black + Cyber Indigo Engineering Grid */
-.f1-grid-bg {
+.nocturne-grid-bg {
   background-image: 
     linear-gradient(to right, rgba(99, 102, 241, 0.08) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(99, 102, 241, 0.08) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
-.f1-grid-fine {
+.nocturne-grid-fine {
   background-image: 
     linear-gradient(to right, rgba(99, 102, 241, 0.05) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(99, 102, 241, 0.05) 1px, transparent 1px);
@@ -120,7 +120,7 @@ body {
 }
 
 /* Pulsing Status Dot */
-@keyframes f1-pulse {
+@keyframes nocturne-pulse {
   0%, 100% {
     opacity: 1;
     transform: scale(1);
@@ -131,8 +131,8 @@ body {
   }
 }
 
-.animate-f1-pulse {
-  animation: f1-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+.animate-nocturne-pulse {
+  animation: nocturne-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 /* Telemetry Line Draw In */

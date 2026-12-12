@@ -13,18 +13,18 @@ export function CertificateModal({ certificate, onClose }: CertificateModalProps
   const [activeTab, setActiveTab] = useState<"certificate" | "syllabus">("certificate");
 
   useEffect(() => {
+    if (!certificate) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
       }
     };
-    if (certificate) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-      trackEvent("cert_view", `${certificate.issuer}: ${certificate.title}`);
-    }
+    window.addEventListener("keydown", handleKeyDown);
+    trackEvent("cert_view", `${certificate.issuer}: ${certificate.title}`);
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [certificate, onClose]);
@@ -33,6 +33,9 @@ export function CertificateModal({ certificate, onClose }: CertificateModalProps
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={certificate.title}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-8 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
       onClick={onClose}
     >

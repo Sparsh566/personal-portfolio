@@ -1,9 +1,11 @@
+import { getSiteUrl } from "@/lib/site-url";
+
 export const siteConfig = {
   name: "Sparsh Goswami",
   callsign: "SPARSH GOSWAMI",
   title: "Sparsh Goswami | AI, Software and Systems Engineering",
   description: "Computer Science student (3rd Year) building intelligent software, AI-powered systems, and experimental technology.",
-  url: "https://sparshgoswami.dev",
+  url: getSiteUrl(),
   author: "Sparsh Goswami",
   location: "Nagpur, India",
   systemStatus: "ONLINE",
@@ -12,6 +14,8 @@ export const siteConfig = {
   educationInstitute: "Symbiosis Institute of Technology, Nagpur",
   degree: "B.Tech in Computer Science and Engineering (AI & ML)",
   academicYear: "3rd Year",
+  classOf: "Class of 2028",
+  studyPeriod: "2024 - 2028",
   email: "1774.sparsh@gmail.com",
   github: "https://github.com/Sparsh566",
   linkedin: "https://linkedin.com/in/sparshgoswami",
@@ -23,12 +27,12 @@ export const siteConfig = {
     hackathonFinalist: "TOP 30",
   },
   navItems: [
-    { label: "ABOUT", href: "#profile", hint: "About" },
-    { label: "FEATURED", href: "#race-engineering", hint: "Featured Projects" },
-    { label: "PROJECTS", href: "#garage", hint: "Other Projects" },
-    { label: "TELEMETRY", href: "#telemetry", hint: "Skills & Live Viewers" },
-    { label: "EXPERIENCE", href: "#race-log", hint: "Experience & Leadership" },
-    { label: "CREDENTIALS", href: "#grid", hint: "Education & Certifications" },
-    { label: "CONTACT", href: "#radio", hint: "Get In Touch" },
+    { label: "ABOUT", href: "#about", hint: "About" },
+    { label: "FEATURED", href: "#featured", hint: "Featured Projects" },
+    { label: "PROJECTS", href: "#projects", hint: "Other Projects" },
+    { label: "SKILLS", href: "#skills", hint: "Technical Stack" },
+    { label: "EXPERIENCE", href: "#experience", hint: "Experience & Leadership" },
+    { label: "CREDENTIALS", href: "#credentials", hint: "Education & Certifications" },
+    { label: "CONTACT", href: "#contact", hint: "Get In Touch" },
   ],
 };
