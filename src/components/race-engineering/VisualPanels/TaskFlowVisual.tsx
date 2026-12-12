@@ -1,13 +1,13 @@
 export function TaskFlowVisual() {
   return (
     <div className="bg-[#050508] border border-[#1a1c2e] p-4 text-xs font-mono rounded-none">
-      {/* Top Telemetry Header */}
+      {/* Top Header */}
       <div className="flex items-center justify-between pb-3 border-b border-[#1a1c2e] text-[#9496a8]">
         <div className="flex items-center space-x-2">
           <span className="w-2 h-2 rounded-full bg-[#6366f1] shadow-[0_0_6px_rgba(99,102,241,0.8)]" />
           <span className="text-[#f8fafc] font-semibold">GIT WORK VERIFICATION ENGINE</span>
         </div>
-        <span>PR #418 // COMMIT: a89d2f1</span>
+        <span>SAMPLE DIFF WALKTHROUGH</span>
       </div>
 
       {/* Diff Inspector Simulation */}
@@ -17,11 +17,11 @@ export function TaskFlowVisual() {
           <div>
             <span className="text-[10px] text-[#9496a8] uppercase block">CRITERIA EVALUATION</span>
             <span className="text-xs font-bold text-[#10b981]">
-              ACCEPTANCE CRITERIA VERIFIED (4/4 CRITERIA PASSED)
+              COMMIT DIFF EVALUATED AGAINST ISSUE CRITERIA
             </span>
           </div>
           <span className="px-2 py-0.5 bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/30 text-[10px] font-bold">
-            PROGRESS VALIDATED
+            VERIFIED
           </span>
         </div>
 
@@ -40,16 +40,16 @@ export function TaskFlowVisual() {
         {/* Semantic Analysis Badges */}
         <div className="grid grid-cols-3 gap-2 text-[10px]">
           <div className="p-2 bg-[#0f101a] border border-[#1a1c2e]">
-            <span className="text-[#9496a8] block">DIFF SIZE</span>
-            <span className="text-[#f8fafc] font-semibold">+184 / -32</span>
+            <span className="text-[#9496a8] block">INSPECTION</span>
+            <span className="text-[#f8fafc] font-semibold">DIFF HUNKS</span>
           </div>
           <div className="p-2 bg-[#0f101a] border border-[#1a1c2e]">
-            <span className="text-[#9496a8] block">CODE IMPACT</span>
-            <span className="text-[#10b981] font-semibold">HIGH VALUE</span>
+            <span className="text-[#9496a8] block">DETECTION</span>
+            <span className="text-[#10b981] font-semibold">NO-OP FILTER</span>
           </div>
           <div className="p-2 bg-[#0f101a] border border-[#1a1c2e]">
-            <span className="text-[#9496a8] block">NO-OP COMMITS</span>
-            <span className="text-[#10b981] font-semibold">0 DETECTED</span>
+            <span className="text-[#9496a8] block">AUDIT LOG</span>
+            <span className="text-[#10b981] font-semibold">POSTGRESQL</span>
           </div>
         </div>
       </div>
@@ -57,7 +57,7 @@ export function TaskFlowVisual() {
       {/* Footer Status */}
       <div className="pt-2 border-t border-[#1a1c2e] flex justify-between text-[10px] text-[#9496a8]">
         <span>FASTAPI + SQLALCHEMY REVISION LOG</span>
-        <span className="text-[#10b981]">AUDIT TIME: 140MS</span>
+        <span className="text-[#818cf8]">ILLUSTRATIVE SAMPLE DIFF</span>
       </div>
     </div>
   );
