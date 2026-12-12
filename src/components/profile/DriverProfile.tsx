@@ -152,7 +152,7 @@ export function DriverProfile() {
                   <span className="text-[#10b981]">OPERATIONAL</span>
                 </div>
                 <div className="flex items-center justify-between text-[#9496a8]">
-                  <span>HARDWARE & EMBEDDED IOT</span>
+                  <span>CLOUD, RAG & VECTOR SYSTEMS</span>
                   <span className="text-[#10b981]">OPERATIONAL</span>
                 </div>
                 <div className="flex items-center justify-between text-[#9496a8]">

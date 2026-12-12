@@ -57,19 +57,6 @@ export const skillCategories: SkillCategory[] = [
     items: ["PostgreSQL", "MySQL", "MongoDB", "SQLAlchemy", "IPFS"],
   },
   {
-    cluster: "EMBEDDED & HARDWARE",
-    subsystem: "HARDWARE & EMBEDDED",
-    items: [
-      "ESP32",
-      "Embedded C",
-      "C++",
-      "Gas Sensors",
-      "Flame Sensors",
-      "Robotic Platforms",
-      "Circuit Isolation",
-    ],
-  },
-  {
     cluster: "TOOLS & INFRASTRUCTURE",
     subsystem: "DEVOPS & WORKFLOW",
     items: [
