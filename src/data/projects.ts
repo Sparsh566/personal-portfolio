@@ -31,9 +31,9 @@ export const featuredProjects: FeaturedProject[] = [
       github: "https://github.com/Sparsh566/nivaas",
     },
     metrics: [
-      { label: "QUERY LATENCY", value: "320ms" },
+      { label: "INTENT PARSER", value: "GROQ LLM" },
       { label: "RANKING ENGINE", value: "SCIKIT-LEARN" },
-      { label: "FILTER ACCURACY", value: "98.4%" },
+      { label: "LOCALITY MATCH", value: "RAPIDFUZZ" },
     ],
   },
   {
@@ -63,9 +63,9 @@ export const featuredProjects: FeaturedProject[] = [
       github: "https://github.com/Sparsh566/taskflow",
     },
     metrics: [
-      { label: "PARSER THROUGHPUT", value: "1.2k LINES/S" },
-      { label: "DIFF COVERAGE", value: "100%" },
-      { label: "VERIFICATION RATE", value: "SUB-SECOND" },
+      { label: "ANALYSIS TARGET", value: "GIT DIFF HUNKS" },
+      { label: "PERSISTENCE", value: "SQLALCHEMY + PG" },
+      { label: "AUDIT SCOPE", value: "ACCEPTANCE CRITERIA" },
     ],
   },
   {
@@ -99,7 +99,7 @@ export const featuredProjects: FeaturedProject[] = [
     },
     metrics: [
       { label: "HACKATHON RANK", value: "TOP 30 FINALIST" },
-      { label: "TRIAGE TIME", value: "1.8 SEC" },
+      { label: "DATA INGESTION", value: "S3 + ATHENA" },
       { label: "RETRIEVAL METHOD", value: "BEDROCK RAG" },
     ],
   },

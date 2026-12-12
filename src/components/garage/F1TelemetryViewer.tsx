@@ -17,12 +17,12 @@ export function F1TelemetryViewer() {
         <div className="flex items-center space-x-2">
           <span className="w-2 h-2 rounded-full bg-[#ff003f] shadow-[0_0_6px_rgba(255,0,63,0.8)]" />
           <span className="text-[#f8fafc] font-bold">
-            FASTF1 TELEMETRY ACQUISITION // LAP 44
+            SIMULATED FASTF1 TELEMETRY // SAMPLE LAP 44
           </span>
         </div>
         <div className="flex items-center space-x-3 text-[10px] text-[#9496a8]">
           <span>CIRCUIT: SPA-FRANCORCHAMPS</span>
-          <span className="text-[#10b981]">SAMPLING: 200HZ</span>
+          <span className="text-[#818cf8]">SIMULATED DATA</span>
         </div>
       </div>
 

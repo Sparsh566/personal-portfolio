@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { externalLinks } from "@/data/links";
 
 export function Footer() {
@@ -41,6 +42,13 @@ export function Footer() {
             >
               SOURCE REPO
             </a>
+            <span className="text-[#1a1c2e]">|</span>
+            <Link
+              href="/privacy"
+              className="hover:text-[#818cf8] transition-colors"
+            >
+              PRIVACY
+            </Link>
           </div>
 
           {/* Right: Back to Top */}

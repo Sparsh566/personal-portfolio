@@ -37,9 +37,37 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: siteConfig.name,
+        url: siteUrl,
+        description: siteConfig.description,
+      },
+      {
+        "@type": "Person",
+        name: siteConfig.name,
+        url: siteUrl,
+        email: siteConfig.email,
+        jobTitle: "AI & Software Engineering Student",
+        affiliation: {
+          "@type": "CollegeOrUniversity",
+          name: siteConfig.educationInstitute,
+        },
+        sameAs: [siteConfig.github, siteConfig.linkedin],
+      },
+    ],
+  };
+
   return (
     <html lang="en" className="dark">
       <body className="bg-[#000000] text-[#f8fafc] antialiased selection:bg-[#ff003f] selection:text-white">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <VisitorTracker />
         {children}
       </body>
