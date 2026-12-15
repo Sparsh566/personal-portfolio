@@ -164,7 +164,7 @@ export function RaceEngineeringSection({ projects }: RaceEngineeringSectionProps
                     rel="noopener noreferrer"
                     className="px-4 py-2.5 border border-[#1a1c2e] text-[#10b981] font-mono text-xs uppercase tracking-wider font-bold hover:border-[#10b981] transition-colors bg-[#0a0b12]"
                   >
-                    LIVE DEMO &nearr;
+                    LIVE DEMO &#8599;
                   </a>
                 )}
                 {activeProject.links.github && (
