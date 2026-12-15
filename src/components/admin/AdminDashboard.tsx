@@ -9,13 +9,14 @@ import {
   useSyncExternalStore,
 } from "react";
 import Link from "next/link";
-import { VisitorMailCard } from "@/components/telemetry/VisitorMailCard";
 import { CmsContentTab } from "@/components/admin/CmsContentTab";
 import { CmsProjectsTab } from "@/components/admin/CmsProjectsTab";
 import { CmsSkillsExpTab } from "@/components/admin/CmsSkillsExpTab";
 import { CmsResumeCredsTab } from "@/components/admin/CmsResumeCredsTab";
 import { CmsMediaTab } from "@/components/admin/CmsMediaTab";
 import { CmsMessagesTab } from "@/components/admin/CmsMessagesTab";
+import { AdminAnalyticsTab } from "@/components/admin/AdminAnalyticsTab";
+import { AdminLinksTab } from "@/components/admin/AdminLinksTab";
 import {
   exportPortfolioBackupAction,
   getAdminCmsSnapshotAction,
@@ -23,6 +24,8 @@ import {
 } from "@/app/admin/actions";
 import { siteConfig } from "@/data/site";
 import {
+  AnalyticsRange,
+  AnalyticsSummary,
   CmsCredentialRecord,
   CmsExperienceRecord,
   CmsProjectRecord,
@@ -31,7 +34,6 @@ import {
   MediaAssetRecord,
   ResumeVersionRecord,
   TrackedLinkRecord,
-  TrackingSourceChannel,
   VisitorLogEntry,
 } from "@/types";
 
@@ -40,34 +42,13 @@ type AuthMode = "supabase" | "passphrase" | "unconfigured";
 type AdminTab =
   | "overview"
   | "analytics"
+  | "links"
   | "content"
   | "projects"
   | "skills"
   | "resume"
   | "media"
   | "messages";
-
-const CHANNEL_PRESETS: {
-  id: TrackingSourceChannel;
-  label: string;
-  defaultMedium: string;
-  defaultLabel: string;
-}[] = [
-  { id: "linkedin", label: "LinkedIn", defaultMedium: "social", defaultLabel: "LinkedIn Profile" },
-  { id: "resume", label: "Resume", defaultMedium: "pdf", defaultLabel: "Resume PDF Link" },
-  { id: "github", label: "GitHub", defaultMedium: "profile", defaultLabel: "GitHub Bio / README" },
-  { id: "email", label: "Email", defaultMedium: "email", defaultLabel: "Email Signature" },
-  { id: "twitter", label: "X / Twitter", defaultMedium: "social", defaultLabel: "X / Twitter Bio" },
-  { id: "other", label: "Other / Custom", defaultMedium: "referral", defaultLabel: "Custom Source" },
-];
-
-const TARGET_SECTIONS = [
-  { value: "", label: "Top / Hero (#hero)" },
-  { value: "#featured", label: "Featured Projects (#featured)" },
-  { value: "#projects", label: "Other Projects (#projects)" },
-  { value: "#credentials", label: "Patents & Credentials (#credentials)" },
-  { value: "#contact", label: "Contact (#contact)" },
-];
 
 export function AdminDashboard() {
   const [authLoading, setAuthLoading] = useState(true);
@@ -87,6 +68,8 @@ export function AdminDashboard() {
   const [visitors, setVisitors] = useState<VisitorLogEntry[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [trackedLinks, setTrackedLinks] = useState<TrackedLinkRecord[]>([]);
+  const [analyticsRange, setAnalyticsRange] = useState<AnalyticsRange>("all");
+  const [analyticsSummary, setAnalyticsSummary] = useState<AnalyticsSummary | null>(null);
   const [backend, setBackend] = useState<StorageBackend>("memory");
   const [dataLoading, setDataLoading] = useState(false);
 
@@ -101,18 +84,6 @@ export function AdminDashboard() {
   const [cmsMedia, setCmsMedia] = useState<MediaAssetRecord[]>([]);
   const [cmsMessages, setCmsMessages] = useState<ContactMessageRecord[]>([]);
 
-  // Visitor filters
-  const [sourceFilter, setSourceFilter] = useState<
-    "ALL" | "linkedin" | "resume" | "github" | "other" | "resume_events"
-  >("ALL");
-  const [searchQuery, setSearchQuery] = useState("");
-
-  // Tracked Link Builder state
-  const [channel, setChannel] = useState<TrackingSourceChannel>("linkedin");
-  const [customSourceSlug, setCustomSourceSlug] = useState("");
-  const [linkLabel, setLinkLabel] = useState("LinkedIn Profile");
-  const [campaign, setCampaign] = useState("");
-  const [targetSection, setTargetSection] = useState("");
   const detectedOrigin = useSyncExternalStore(
     () => () => {},
     () => window.location.origin,
@@ -120,14 +91,15 @@ export function AdminDashboard() {
   );
   const [baseOriginOverride, setBaseOriginOverride] = useState<string | null>(null);
   const baseOrigin = baseOriginOverride ?? detectedOrigin;
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [savingLink, setSavingLink] = useState(false);
 
-  const fetchDashboardData = useCallback(async () => {
+  const fetchDashboardData = useCallback(async (rangeOverride?: AnalyticsRange) => {
+    const activeRange = rangeOverride ?? analyticsRange;
     try {
       setDataLoading(true);
       const [telemetryRes, cmsRes] = await Promise.all([
-        fetch("/api/admin/telemetry", { cache: "no-store" }),
+        fetch(`/api/admin/telemetry?range=${encodeURIComponent(activeRange)}`, {
+          cache: "no-store",
+        }),
         getAdminCmsSnapshotAction(),
       ]);
 
@@ -141,6 +113,7 @@ export function AdminDashboard() {
         setVisitors(Array.isArray(data.visitors) ? data.visitors : []);
         setTotalCount(typeof data.totalCount === "number" ? data.totalCount : 0);
         setTrackedLinks(Array.isArray(data.trackedLinks) ? data.trackedLinks : []);
+        setAnalyticsSummary(data.summary ?? null);
         if (data.backend) setBackend(data.backend);
       }
 
@@ -157,7 +130,23 @@ export function AdminDashboard() {
     } finally {
       setDataLoading(false);
     }
-  }, []);
+  }, [analyticsRange]);
+
+  const handleRangeChange = async (next: AnalyticsRange) => {
+    setAnalyticsRange(next);
+    await fetchDashboardData(next);
+  };
+
+  const handlePurgeLogs = async (olderThanDays?: number) => {
+    const query =
+      typeof olderThanDays === "number"
+        ? `?olderThanDays=${encodeURIComponent(olderThanDays)}`
+        : "";
+    const res = await fetch(`/api/admin/telemetry${query}`, { method: "DELETE" });
+    if (res.ok) {
+      await fetchDashboardData(analyticsRange);
+    }
+  };
 
   useEffect(() => {
     fetch("/api/admin/auth", { cache: "no-store" })
@@ -247,100 +236,6 @@ export function AdminDashboard() {
     setTrackedLinks([]);
   };
 
-  const handleClearLogs = async () => {
-    if (!window.confirm("Clear all recorded analytics events?")) return;
-    const res = await fetch("/api/admin/telemetry", { method: "DELETE" });
-    if (res.ok) {
-      setVisitors([]);
-      setTotalCount(0);
-    }
-  };
-
-  const activePreset =
-    CHANNEL_PRESETS.find((c) => c.id === channel) || CHANNEL_PRESETS[0];
-
-  const generatedUrl = useMemo(() => {
-    const cleanOrigin = (baseOrigin || siteConfig.url).replace(/\/+$/, "");
-    const srcSlug =
-      channel === "other" && customSourceSlug.trim()
-        ? customSourceSlug
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9_-]+/g, "-")
-        : channel;
-
-    const params = new URLSearchParams();
-    params.set("src", srcSlug);
-    params.set("utm_source", srcSlug);
-    params.set("utm_medium", activePreset.defaultMedium);
-    if (campaign.trim()) {
-      params.set(
-        "utm_campaign",
-        campaign
-          .trim()
-          .toLowerCase()
-          .replace(/[^a-z0-9_-]+/g, "-")
-      );
-    }
-    return `${cleanOrigin}/?${params.toString()}${targetSection}`;
-  }, [baseOrigin, channel, customSourceSlug, activePreset.defaultMedium, campaign, targetSection]);
-
-  const handleSelectChannel = (next: TrackingSourceChannel) => {
-    setChannel(next);
-    const preset = CHANNEL_PRESETS.find((c) => c.id === next);
-    if (preset) {
-      setLinkLabel(preset.defaultLabel);
-    }
-  };
-
-  const copyText = async (text: string, id: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2000);
-    } catch {
-      // clipboard unavailable
-    }
-  };
-
-  const handleSaveLink = async () => {
-    setSavingLink(true);
-    try {
-      const res = await fetch("/api/admin/links", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          label: linkLabel.trim() || activePreset.defaultLabel,
-          channel,
-          campaign: campaign.trim(),
-          section: targetSection,
-          url: generatedUrl,
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.trackedLinks)) {
-          setTrackedLinks(data.trackedLinks);
-        }
-        await copyText(generatedUrl, "builder");
-      }
-    } finally {
-      setSavingLink(false);
-    }
-  };
-
-  const handleDeleteLink = async (id: string) => {
-    const res = await fetch(`/api/admin/links?id=${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.trackedLinks)) {
-        setTrackedLinks(data.trackedLinks);
-      }
-    }
-  };
-
   const stats = useMemo(() => {
     const linkedin = visitors.filter((v) => v.sourceChannel === "linkedin").length;
     const resume = visitors.filter((v) => v.sourceChannel === "resume").length;
@@ -351,43 +246,6 @@ export function AdminDashboard() {
     const unreadMessages = cmsMessages.filter((m) => m.status === "unread").length;
     return { linkedin, resume, github, resumeOpens, unreadMessages };
   }, [visitors, cmsMessages]);
-
-  const filteredVisitors = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return visitors.filter((v) => {
-      if (sourceFilter === "linkedin" && v.sourceChannel !== "linkedin") return false;
-      if (sourceFilter === "resume" && v.sourceChannel !== "resume") return false;
-      if (sourceFilter === "github" && v.sourceChannel !== "github") return false;
-      if (
-        sourceFilter === "other" &&
-        v.sourceChannel !== "other" &&
-        v.sourceChannel !== "email" &&
-        v.sourceChannel !== "twitter"
-      ) {
-        return false;
-      }
-      if (
-        sourceFilter === "resume_events" &&
-        v.event !== "resume_view" &&
-        v.event !== "resume_download"
-      ) {
-        return false;
-      }
-
-      if (!q) return true;
-      return [
-        v.location,
-        v.source,
-        v.utmCampaign,
-        v.device,
-        v.browser,
-        v.os,
-        v.detail,
-      ]
-        .filter(Boolean)
-        .some((field) => String(field).toLowerCase().includes(q));
-    });
-  }, [visitors, sourceFilter, searchQuery]);
 
   if (authLoading) {
     return (
@@ -502,7 +360,8 @@ export function AdminDashboard() {
 
   const NAV_TABS: { id: AdminTab; label: string; badge?: number }[] = [
     { id: "overview", label: "Overview" },
-    { id: "analytics", label: "Analytics & Links", badge: totalCount },
+    { id: "analytics", label: "Analytics", badge: totalCount },
+    { id: "links", label: "Tracking Links", badge: trackedLinks.length },
     { id: "content", label: "Content" },
     { id: "projects", label: "Projects", badge: cmsProjects.length },
     { id: "skills", label: "Skills & Exp" },
@@ -560,7 +419,7 @@ export function AdminDashboard() {
             </button>
             <button
               type="button"
-              onClick={fetchDashboardData}
+              onClick={() => fetchDashboardData()}
               disabled={dataLoading}
               className="px-3.5 py-2 border border-[#2b2e4a] hover:border-[#818cf8] text-[#f8fafc] bg-[#0a0b12] transition-colors cursor-pointer"
             >
@@ -658,12 +517,12 @@ export function AdminDashboard() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <button
                   type="button"
-                  onClick={() => setActiveTab("analytics")}
+                  onClick={() => setActiveTab("links")}
                   className="p-4 bg-[#0a0b12] border border-[#1a1c2e] hover:border-[#6366f1] text-left cursor-pointer"
                 >
-                  <span className="text-[#818cf8] font-bold block">TRACKED LINKS</span>
+                  <span className="text-[#818cf8] font-bold block">TRACKED LINKS &amp; QR</span>
                   <span className="text-[#9496a8] text-[11px] font-sans mt-1 block">
-                    Generate LinkedIn, Resume & GitHub URLs
+                    Generate /r/[slug] redirects &amp; QR codes
                   </span>
                 </button>
                 <button
@@ -701,294 +560,27 @@ export function AdminDashboard() {
           </div>
         )}
 
-        {/* TAB: ANALYTICS & TRACKED LINKS */}
+        {/* TAB: ANALYTICS */}
         {activeTab === "analytics" && (
-          <div className="space-y-8">
-            <section className="bg-[#050508] border border-[#1a1c2e] p-6 sm:p-8 telemetry-bracket space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1a1c2e] pb-4">
-                <div>
-                  <span className="font-mono text-xs text-[#818cf8] uppercase font-bold tracking-wider">
-                    SOURCE ATTRIBUTION BUILDER
-                  </span>
-                  <h2 className="text-xl font-bold text-[#f8fafc] mt-1">
-                    Generate Tracked Portfolio URLs
-                  </h2>
-                </div>
-                <span className="font-mono text-[11px] text-[#9496a8]">
-                  SHARE SPECIFIC LINKS ON LINKEDIN, RESUME, GITHUB OR CUSTOM CAMPAIGNS
-                </span>
-              </div>
+          <AdminAnalyticsTab
+            visitors={visitors}
+            summary={analyticsSummary}
+            range={analyticsRange}
+            loading={dataLoading}
+            onRangeChange={handleRangeChange}
+            onPurgeLogs={handlePurgeLogs}
+            onNavigateLinks={() => setActiveTab("links")}
+          />
+        )}
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-7 space-y-4 font-mono text-xs">
-                  <div>
-                    <span className="text-[#9496a8] uppercase block mb-2 font-bold">
-                      1. SELECT TRAFFIC CHANNEL
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {CHANNEL_PRESETS.map((preset) => (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          onClick={() => handleSelectChannel(preset.id)}
-                          className={`px-3.5 py-2 border transition-colors cursor-pointer ${
-                            channel === preset.id
-                              ? "bg-[#6366f1] border-[#6366f1] text-white font-bold shadow-md shadow-[#6366f1]/25"
-                              : "bg-[#0a0b12] border-[#1a1c2e] text-[#9496a8] hover:text-white hover:border-[#6366f1]/60"
-                          }`}
-                        >
-                          {preset.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {channel === "other" && (
-                    <div>
-                      <label htmlFor="custom-slug" className="text-[#9496a8] uppercase block mb-1.5 font-bold">
-                        CUSTOM SOURCE SLUG
-                      </label>
-                      <input
-                        id="custom-slug"
-                        type="text"
-                        value={customSourceSlug}
-                        onChange={(e) => setCustomSourceSlug(e.target.value)}
-                        placeholder="custom-source"
-                        className="w-full px-3 py-2 bg-[#0a0b12] border border-[#1a1c2e] text-[#f8fafc] focus:border-[#6366f1] focus:outline-none font-sans text-sm"
-                      />
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="link-label" className="text-[#9496a8] uppercase block mb-1.5 font-bold">
-                        LINK LABEL
-                      </label>
-                      <input
-                        id="link-label"
-                        type="text"
-                        value={linkLabel}
-                        onChange={(e) => setLinkLabel(e.target.value)}
-                        className="w-full px-3 py-2 bg-[#0a0b12] border border-[#1a1c2e] text-[#f8fafc] focus:border-[#6366f1] focus:outline-none font-sans text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="link-campaign" className="text-[#9496a8] uppercase block mb-1.5 font-bold">
-                        CAMPAIGN TAG (OPTIONAL)
-                      </label>
-                      <input
-                        id="link-campaign"
-                        type="text"
-                        value={campaign}
-                        onChange={(e) => setCampaign(e.target.value)}
-                        placeholder="e.g. summer-2027-intern"
-                        className="w-full px-3 py-2 bg-[#0a0b12] border border-[#1a1c2e] text-[#f8fafc] focus:border-[#6366f1] focus:outline-none font-sans text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="base-origin" className="text-[#9496a8] uppercase block mb-1.5 font-bold">
-                        DOMAIN BASE URL
-                      </label>
-                      <input
-                        id="base-origin"
-                        type="url"
-                        value={baseOrigin}
-                        onChange={(e) => setBaseOriginOverride(e.target.value)}
-                        className="w-full px-3 py-2 bg-[#0a0b12] border border-[#1a1c2e] text-[#f8fafc] focus:border-[#6366f1] focus:outline-none font-mono text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="target-section" className="text-[#9496a8] uppercase block mb-1.5 font-bold">
-                        LANDING SECTION
-                      </label>
-                      <select
-                        id="target-section"
-                        value={targetSection}
-                        onChange={(e) => setTargetSection(e.target.value)}
-                        className="w-full px-3 py-2 bg-[#0a0b12] border border-[#1a1c2e] text-[#f8fafc] focus:border-[#6366f1] focus:outline-none font-mono text-xs"
-                      >
-                        {TARGET_SECTIONS.map((sec) => (
-                          <option key={sec.value || "top"} value={sec.value}>
-                            {sec.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5 flex flex-col justify-between bg-[#0a0b12] border border-[#1a1c2e] p-5 space-y-4 font-mono text-xs">
-                  <div className="space-y-3">
-                    <span className="text-[#818cf8] font-bold uppercase block">
-                      GENERATED TRACKABLE URL
-                    </span>
-                    <div className="p-3 bg-[#000000] border border-[#1a1c2e] text-[#10b981] break-all leading-relaxed select-all">
-                      {generatedUrl}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={handleSaveLink}
-                      disabled={savingLink}
-                      className="flex-1 px-4 py-2.5 bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                    >
-                      {savingLink
-                        ? "SAVING..."
-                        : copiedId === "builder"
-                        ? "SAVED & COPIED!"
-                        : "SAVE & COPY LINK"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => copyText(generatedUrl, "copy-only")}
-                      className="px-4 py-2.5 border border-[#2b2e4a] hover:border-[#818cf8] text-[#f8fafc] font-bold uppercase transition-colors cursor-pointer bg-[#050508]"
-                    >
-                      {copiedId === "copy-only" ? "COPIED!" : "COPY ONLY"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {trackedLinks.length > 0 && (
-                <div className="pt-6 border-t border-[#1a1c2e] space-y-3">
-                  <div className="font-mono text-xs text-[#9496a8] uppercase font-bold">
-                    SAVED TRACKED LINKS ({trackedLinks.length})
-                  </div>
-                  <div className="space-y-2">
-                    {trackedLinks.map((lnk) => {
-                      const hits = visitors.filter((v) => {
-                        if (lnk.campaign) {
-                          return (
-                            v.sourceChannel === lnk.channel &&
-                            v.utmCampaign === lnk.campaign
-                          );
-                        }
-                        return v.sourceChannel === lnk.channel;
-                      }).length;
-
-                      return (
-                        <div
-                          key={lnk.id}
-                          className="p-3.5 bg-[#0a0b12] border border-[#1a1c2e] flex flex-col md:flex-row md:items-center justify-between gap-3 font-mono text-xs"
-                        >
-                          <div className="min-w-0 space-y-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="px-2 py-0.5 bg-[#6366f1]/15 border border-[#6366f1]/40 text-[#818cf8] font-bold uppercase text-[10px]">
-                                {lnk.channel}
-                              </span>
-                              <span className="text-[#f8fafc] font-bold">{lnk.label}</span>
-                              {lnk.campaign && (
-                                <span className="text-[10px] text-[#9496a8]">
-                                  [{lnk.campaign}]
-                                </span>
-                              )}
-                              <span className="text-[10px] text-[#10b981] font-bold">
-                                {hits} MATCHED HITS
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-[#9496a8] truncate">{lnk.url}</div>
-                          </div>
-
-                          <div className="flex items-center gap-2 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => copyText(lnk.url, lnk.id)}
-                              className="px-3 py-1.5 border border-[#2b2e4a] hover:border-[#6366f1] text-[#f8fafc] bg-[#050508] cursor-pointer"
-                            >
-                              {copiedId === lnk.id ? "COPIED" : "COPY"}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteLink(lnk.id)}
-                              className="px-3 py-1.5 border border-[#1a1c2e] hover:border-[#ff003f] text-[#9496a8] hover:text-[#ff003f] bg-[#050508] cursor-pointer"
-                            >
-                              DELETE
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </section>
-
-            {/* Visitor Log Stream */}
-            <section className="bg-[#050508] border border-[#1a1c2e] p-6 sm:p-8 telemetry-bracket space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1a1c2e] pb-4">
-                <div>
-                  <span className="font-mono text-xs text-[#10b981] uppercase font-bold tracking-wider">
-                    PRIVATE VISITOR LOG (PRIVACY-CONSCIOUS)
-                  </span>
-                  <h2 className="text-xl font-bold text-[#f8fafc] mt-1">
-                    Recent Portfolio Events ({filteredVisitors.length})
-                  </h2>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search country, source, campaign..."
-                    className="px-3 py-1.5 bg-[#0a0b12] border border-[#1a1c2e] text-[#f8fafc] focus:border-[#6366f1] focus:outline-none text-xs font-sans"
-                  />
-                  {visitors.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleClearLogs}
-                      className="px-3 py-1.5 border border-[#1a1c2e] hover:border-[#ff003f] text-[#9496a8] hover:text-[#ff003f] bg-[#0a0b12] cursor-pointer"
-                    >
-                      CLEAR LOGS
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2 font-mono text-xs">
-                {(
-                  [
-                    { id: "ALL", label: `ALL (${visitors.length})` },
-                    { id: "linkedin", label: `LINKEDIN (${stats.linkedin})` },
-                    { id: "resume", label: `RESUME (${stats.resume})` },
-                    { id: "github", label: `GITHUB (${stats.github})` },
-                    { id: "other", label: "OTHER / CUSTOM" },
-                    { id: "resume_events", label: `RESUME OPENS (${stats.resumeOpens})` },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setSourceFilter(tab.id)}
-                    className={`px-3 py-1.5 border transition-colors cursor-pointer ${
-                      sourceFilter === tab.id
-                        ? "bg-[#6366f1] border-[#6366f1] text-white font-bold"
-                        : "bg-[#0a0b12] border-[#1a1c2e] text-[#9496a8] hover:text-white hover:border-[#6366f1]/60"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {filteredVisitors.length === 0 ? (
-                <div className="p-10 text-center border border-[#1a1c2e] bg-[#0a0b12] font-mono text-xs text-[#9496a8]">
-                  No visitor events recorded yet. Open a generated tracked link in an incognito window (not signed into admin) to test attribution.
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {filteredVisitors.map((entry) => (
-                    <VisitorMailCard key={entry.id} entry={entry} />
-                  ))}
-                </div>
-              )}
-            </section>
-          </div>
+        {/* TAB: TRACKING LINKS */}
+        {activeTab === "links" && (
+          <AdminLinksTab
+            trackedLinks={trackedLinks}
+            baseOrigin={baseOrigin}
+            onBaseOriginChange={setBaseOriginOverride}
+            onLinksUpdated={setTrackedLinks}
+          />
         )}
 
         {activeTab === "content" && (

@@ -2,6 +2,7 @@
 
 import { useState, FormEvent } from "react";
 import { siteConfig } from "@/data/site";
+import { getAttributionContext } from "@/components/telemetry/VisitorTracker";
 import { SiteSettingsData } from "@/types";
 
 interface RadioContactSectionProps {
@@ -67,12 +68,19 @@ export function RadioContactSection({ settings }: RadioContactSectionProps = {})
     setIsSubmitting(true);
     setStatus("idle");
     try {
+      const attr = getAttributionContext();
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          trackingSlug: attr.trackingSlug || undefined,
+          sourceChannel: attr.src || attr.utmSource || undefined,
+          utmCampaign: attr.utmCampaign || undefined,
+          sessionId: attr.sessionId || undefined,
+        }),
       });
 
       const data = await res.json().catch(() => null);

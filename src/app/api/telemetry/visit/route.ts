@@ -2,14 +2,16 @@ import { NextResponse } from "next/server";
 import { isAuthenticatedAdmin } from "@/lib/admin-auth";
 import { getSiteHost, getSiteUrl } from "@/lib/site-url";
 import { recordVisitorEntry } from "@/lib/telemetry-store";
+import {
+  isBotUserAgent,
+  normalizeTrackingSlug,
+  parseClientDevice,
+} from "@/lib/tracking-links";
 import { TelemetryEventType, TrackingSourceChannel, VisitorLogEntry } from "@/types";
 
 const recentAlerts = new Map<string, number>();
 const PAGEVIEW_COOLDOWN_MS = 10 * 60 * 1000;
 const INTERACTION_COOLDOWN_MS = 60 * 1000;
-
-const BOT_PATTERN =
-  /bot|crawl|spider|slurp|facebookexternalhit|linkedinbot|twitterbot|whatsapp|discordbot|slackbot|telegrambot|preview|headless|lighthouse|pingdom|uptime/i;
 
 function cleanupCache() {
   const now = Date.now();
@@ -18,38 +20,6 @@ function cleanupCache() {
       recentAlerts.delete(key);
     }
   }
-}
-
-function parseUserAgent(ua: string) {
-  let browser = "Unknown Browser";
-  let os = "Unknown OS";
-  let device = "Desktop";
-
-  if (/iPhone|iPad|iPod/i.test(ua)) {
-    device = /iPad/i.test(ua) ? "Tablet (iPad)" : "Mobile (iPhone)";
-    os = "iOS";
-  } else if (/Android/i.test(ua)) {
-    device = "Mobile (Android)";
-    os = "Android";
-  } else if (/Windows NT 10/i.test(ua)) {
-    os = "Windows 10/11";
-  } else if (/Macintosh|Mac OS X/i.test(ua)) {
-    os = "macOS";
-  } else if (/Linux/i.test(ua)) {
-    os = "Linux";
-  }
-
-  if (/Edg\//i.test(ua)) {
-    browser = "Microsoft Edge";
-  } else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) {
-    browser = "Google Chrome";
-  } else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) {
-    browser = "Apple Safari";
-  } else if (/Firefox\//i.test(ua)) {
-    browser = "Mozilla Firefox";
-  }
-
-  return { browser, os, device };
 }
 
 function extractReferrerHost(rawReferer: string): string {
@@ -130,18 +100,16 @@ function normalizeEventType(raw: unknown): TelemetryEventType {
 
 export async function POST(request: Request) {
   try {
-    // Exclude Vercel preview deployments from polluting production analytics
     if (process.env.VERCEL_ENV === "preview") {
       return NextResponse.json({ success: true, status: "preview_skipped" });
     }
 
-    // Exclude logged-in administrator browsing
     if (await isAuthenticatedAdmin()) {
       return NextResponse.json({ success: true, status: "admin_excluded" });
     }
 
     const userAgent = request.headers.get("user-agent") || "";
-    if (!userAgent || BOT_PATTERN.test(userAgent)) {
+    if (isBotUserAgent(userAgent)) {
       return NextResponse.json({ success: true, status: "bot_filtered" });
     }
 
@@ -150,6 +118,11 @@ export async function POST(request: Request) {
     const detail = typeof body?.detail === "string" ? body.detail.slice(0, 180) : "";
     const projectSlug =
       typeof body?.projectSlug === "string" ? body.projectSlug.slice(0, 80) : undefined;
+    const rawTrackingSlug =
+      typeof body?.trackingSlug === "string" ? body.trackingSlug : "";
+    const trackingSlug = rawTrackingSlug
+      ? normalizeTrackingSlug(rawTrackingSlug) || undefined
+      : undefined;
     const sessionId =
       typeof body?.sessionId === "string" ? body.sessionId.slice(0, 80) : undefined;
     const clientReferrer =
@@ -165,10 +138,7 @@ export async function POST(request: Request) {
 
     const rawReferer = request.headers.get("referer") || clientReferrer || "Direct";
     const referrerHost = extractReferrerHost(rawReferer);
-
-    // Coarse country-level geo only (from trusted edge header; no raw IP or ISP lookup stored)
-    const country =
-      request.headers.get("x-vercel-ip-country")?.trim() || "";
+    const country = request.headers.get("x-vercel-ip-country")?.trim() || "";
 
     const attribution = resolveAttribution({
       src,
@@ -177,7 +147,7 @@ export async function POST(request: Request) {
       referrerHost,
     });
 
-    const clientDevice = parseUserAgent(userAgent);
+    const clientDevice = parseClientDevice(userAgent);
 
     cleanupCache();
     const dedupKey = `${sessionId || clientDevice.browser}_${eventType}_${attribution.channel}_${detail}`;
@@ -198,13 +168,11 @@ export async function POST(request: Request) {
       timeStyle: "short",
     });
 
-    const locationString = country || "Unknown Country";
-
     const newLogEntry: VisitorLogEntry = {
       id: `v-${now}-${Math.random().toString(36).substring(2, 7)}`,
       timestamp: now,
       formattedTime: `${timestampStr} (IST)`,
-      location: locationString,
+      location: country || "Unknown Country",
       country,
       source: attribution.label,
       sourceChannel: attribution.channel,
@@ -224,6 +192,7 @@ export async function POST(request: Request) {
     await recordVisitorEntry(newLogEntry, {
       sessionId,
       projectSlug,
+      trackingSlug,
       referrerHost: referrerHost || undefined,
     });
 

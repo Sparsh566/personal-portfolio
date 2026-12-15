@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { garageProjects as defaultGarageProjects } from "@/data/projects";
+import { trackEvent } from "@/components/telemetry/VisitorTracker";
 import { GarageProject } from "@/types";
 import { ProjectModal } from "./ProjectModal";
 
@@ -74,11 +75,15 @@ export function GarageSection({ projects }: GarageSectionProps = {}) {
                 key={project.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => setSelectedProject(project)}
+                onClick={() => {
+                  setSelectedProject(project);
+                  trackEvent("project_view", project.title, project.id);
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     setSelectedProject(project);
+                    trackEvent("project_view", project.title, project.id);
                   }
                 }}
                 className={`${layoutClass} group cursor-pointer bg-[#050508] border border-[#1a1c2e] hover:border-[#6366f1] focus:outline-none focus:border-[#818cf8] transition-all p-6 flex flex-col justify-between telemetry-bracket hover:shadow-[0_0_20px_rgba(99,102,241,0.18)]`}

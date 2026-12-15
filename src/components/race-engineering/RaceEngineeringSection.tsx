@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { featuredProjects as defaultFeaturedProjects } from "@/data/projects";
+import { trackEvent } from "@/components/telemetry/VisitorTracker";
 import { FeaturedProject } from "@/types";
 import { NivaasVisual } from "./VisualPanels/NivaasVisual";
 import { TaskFlowVisual } from "./VisualPanels/TaskFlowVisual";
@@ -62,7 +63,10 @@ export function RaceEngineeringSection({ projects }: RaceEngineeringSectionProps
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => setActiveSectorIndex(index)}
+                  onClick={() => {
+                    setActiveSectorIndex(index);
+                    trackEvent("project_view", p.title, p.id);
+                  }}
                   className={`px-4 py-2 uppercase tracking-wider transition-colors flex items-center space-x-2 cursor-pointer ${
                     isActive
                       ? "bg-[#6366f1] text-white font-bold shadow-md shadow-[#6366f1]/25"

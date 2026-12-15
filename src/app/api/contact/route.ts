@@ -5,12 +5,17 @@ import { escapeHtml, sanitizeHeaderValue } from "@/lib/sanitize";
 import { getSiteHost } from "@/lib/site-url";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/supabase/config";
+import { normalizeTrackingSlug } from "@/lib/tracking-links";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required.").max(120),
   email: z.string().trim().email("Valid email is required.").max(200),
   subject: z.string().trim().max(200).optional().default(""),
   message: z.string().trim().min(1, "Message is required.").max(5000),
+  trackingSlug: z.string().trim().max(80).optional().default(""),
+  sourceChannel: z.string().trim().max(40).optional().default(""),
+  utmCampaign: z.string().trim().max(80).optional().default(""),
+  sessionId: z.string().trim().max(80).optional().default(""),
 });
 
 export async function POST(request: Request) {
@@ -25,8 +30,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name: rawName, email: rawEmail, subject: rawSubject, message: rawMessage } =
-      parsed.data;
+    const {
+      name: rawName,
+      email: rawEmail,
+      subject: rawSubject,
+      message: rawMessage,
+      trackingSlug: rawTrackingSlug,
+      sourceChannel,
+      utmCampaign,
+      sessionId,
+    } = parsed.data;
 
     let savedToDb = false;
     if (isSupabaseAdminConfigured()) {
@@ -42,10 +55,26 @@ export async function POST(request: Request) {
 
         if (!dbErr) {
           savedToDb = true;
+          const cleanSlug = rawTrackingSlug
+            ? normalizeTrackingSlug(rawTrackingSlug)
+            : "";
+          let verifiedSlug: string | null = null;
+          if (cleanSlug) {
+            const { data: linkRow } = await supabase
+              .from("tracking_links")
+              .select("slug")
+              .eq("slug", cleanSlug)
+              .maybeSingle();
+            if (linkRow?.slug) verifiedSlug = linkRow.slug;
+          }
+
           await supabase.from("analytics_events").insert({
             event_type: "contact_submit",
+            session_id: sessionId || null,
+            tracking_slug: verifiedSlug,
             page_path: "/#contact",
-            source_channel: "direct",
+            source_channel: sourceChannel || "direct",
+            utm_campaign: utmCampaign || null,
             detail: rawSubject || "Contact form message",
           });
         }

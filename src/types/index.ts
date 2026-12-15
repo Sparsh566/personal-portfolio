@@ -147,11 +147,44 @@ export interface TrackedLinkRecord {
   company?: string;
   medium?: string;
   section: string;
+  destination?: string;
+  shortUrl?: string;
   url: string;
   isActive?: boolean;
   expiresAt?: string | null;
   notes?: string;
   createdAt: number;
+  clicks?: number;
+  sessions?: number;
+  resumeInteractions?: number;
+  contacts?: number;
+  firstSeen?: number | null;
+  lastSeen?: number | null;
+}
+
+export type AnalyticsRange = "today" | "7d" | "30d" | "all";
+
+export interface AnalyticsSummary {
+  range: AnalyticsRange;
+  pageViews: number;
+  pageViewsDeltaPct: number | null;
+  uniqueSessions: number;
+  uniqueSessionsDeltaPct: number | null;
+  redirectClicks: number;
+  redirectClicksDeltaPct: number | null;
+  resumeInteractions: number;
+  resumeInteractionsDeltaPct: number | null;
+  projectViews: number;
+  contactSubmissions: number;
+  funnel: {
+    visits: number;
+    projectViews: number;
+    resumeInteractions: number;
+    contacts: number;
+  };
+  topSources: { channel: string; count: number }[];
+  topCountries: { country: string; count: number }[];
+  topProjects: { name: string; count: number }[];
 }
 
 export interface SiteSettingsData {
