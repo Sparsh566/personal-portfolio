@@ -67,12 +67,15 @@ const CHANNEL_PRESETS: {
 const DESTINATION_PRESETS = [
   { value: "/", label: "Homepage (/)" },
   { value: "/#featured", label: "Featured Projects (/#featured)" },
+  { value: "/projects/nivaas", label: "Case Study: Nivaas (/projects/nivaas)" },
+  { value: "/projects/taskflow", label: "Case Study: TaskFlow (/projects/taskflow)" },
+  { value: "/projects/customerpulse", label: "Case Study: CustomerPulse (/projects/customerpulse)" },
   { value: "/#projects", label: "Projects Archive (/#projects)" },
   { value: "/#experience", label: "Experience (/#experience)" },
   { value: "/#credentials", label: "Patents & Credentials (/#credentials)" },
   { value: "/#contact", label: "Contact Section (/#contact)" },
   { value: "/api/resume", label: "Direct Resume PDF (/api/resume)" },
-  { value: "__custom__", label: "Custom Internal Path (e.g. /projects/nivaas)" },
+  { value: "__custom__", label: "Custom Internal Path (e.g. /projects/memorylens)" },
 ];
 
 function formatShortDate(ts?: number | null): string {

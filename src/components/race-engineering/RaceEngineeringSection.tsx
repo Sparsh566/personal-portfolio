@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { featuredProjects as defaultFeaturedProjects } from "@/data/projects";
+import Link from "next/link";
 import { trackEvent } from "@/components/telemetry/VisitorTracker";
 import { FeaturedProject } from "@/types";
 import { NivaasVisual } from "./VisualPanels/NivaasVisual";
@@ -148,16 +149,22 @@ export function RaceEngineeringSection({ projects }: RaceEngineeringSectionProps
                 </div>
               </div>
 
-              {/* Action Buttons: Links only shown if URL exists */}
-              <div className="flex items-center space-x-4 pt-4 border-t border-[#1a1c2e]">
+              {/* Action Buttons: Case Study + Optional Demo / Code */}
+              <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#1a1c2e]">
+                <Link
+                  href={`/projects/${activeProject.id}`}
+                  className="px-5 py-2.5 bg-[#6366f1] text-white font-mono text-xs uppercase tracking-wider font-bold hover:bg-[#4f46e5] transition-all shadow-md shadow-[#6366f1]/25 border border-[#6366f1]"
+                >
+                  VIEW CASE STUDY &rarr;
+                </Link>
                 {activeProject.links.demo && (
                   <a
                     href={activeProject.links.demo}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-5 py-2.5 bg-[#6366f1] text-white font-mono text-xs uppercase tracking-wider font-bold hover:bg-[#4f46e5] transition-all shadow-md shadow-[#6366f1]/25 border border-[#6366f1]"
+                    className="px-4 py-2.5 border border-[#1a1c2e] text-[#10b981] font-mono text-xs uppercase tracking-wider font-bold hover:border-[#10b981] transition-colors bg-[#0a0b12]"
                   >
-                    LIVE DEMO
+                    LIVE DEMO &nearr;
                   </a>
                 )}
                 {activeProject.links.github && (
@@ -165,7 +172,7 @@ export function RaceEngineeringSection({ projects }: RaceEngineeringSectionProps
                     href={activeProject.links.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-5 py-2.5 border border-[#1a1c2e] text-[#f8fafc] font-mono text-xs uppercase tracking-wider hover:border-[#6366f1] hover:text-[#818cf8] transition-colors bg-[#0a0b12]"
+                    className="px-4 py-2.5 border border-[#1a1c2e] text-[#f8fafc] font-mono text-xs uppercase tracking-wider hover:border-[#6366f1] hover:text-[#818cf8] transition-colors bg-[#0a0b12]"
                   >
                     VIEW CODE
                   </a>
@@ -255,13 +262,19 @@ export function RaceEngineeringSection({ projects }: RaceEngineeringSectionProps
                 ))}
               </div>
 
-              <div className="flex items-center space-x-3 pt-3 border-t border-[#1a1c2e]">
+              <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-[#1a1c2e]">
+                <Link
+                  href={`/projects/${project.id}`}
+                  className="px-4 py-2 bg-[#6366f1] hover:bg-[#4f46e5] text-white font-mono text-xs uppercase tracking-wider font-bold shadow-md shadow-[#6366f1]/25 border border-[#6366f1]"
+                >
+                  CASE STUDY &rarr;
+                </Link>
                 {project.links.demo && (
                   <a
                     href={project.links.demo}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2 bg-[#6366f1] hover:bg-[#4f46e5] text-white font-mono text-xs uppercase tracking-wider font-bold shadow-md shadow-[#6366f1]/25 border border-[#6366f1]"
+                    className="px-4 py-2 border border-[#1a1c2e] text-[#10b981] font-mono text-xs uppercase tracking-wider font-bold bg-[#0a0b12] hover:border-[#10b981]"
                   >
                     LIVE DEMO
                   </a>

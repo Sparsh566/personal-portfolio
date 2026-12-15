@@ -54,6 +54,8 @@ async function logAudit(
 function invalidatePortfolioCache() {
   revalidateTag("portfolio", { expire: 0 });
   revalidatePath("/");
+  revalidatePath("/projects/[slug]", "page");
+  revalidatePath("/sitemap.xml");
 }
 
 export async function runSeedPortfolioAction(): Promise<{
@@ -199,6 +201,20 @@ export async function saveSiteSettingsAction(input: z.infer<typeof siteSettingsS
   }
 }
 
+const architectureNodeSchema = z.object({
+  id: z.string().trim().min(1).max(40).regex(/^[a-zA-Z0-9_-]+$/),
+  label: z.string().trim().min(1).max(60),
+  layer: z.enum(["client", "api", "ai", "data", "infra", "external"]),
+  summary: z.string().trim().min(1).max(300),
+  tech: z.string().trim().max(60).optional(),
+});
+
+const architectureEdgeSchema = z.object({
+  from: z.string().trim().min(1).max(40),
+  to: z.string().trim().min(1).max(40),
+  label: z.string().trim().max(60).optional(),
+});
+
 const projectSchema = z.object({
   id: z.string().uuid().optional(),
   slug: z.string().trim().min(1).max(80).regex(/^[a-z0-9-]+$/),
@@ -206,6 +222,25 @@ const projectSchema = z.object({
   category: z.string().trim().min(1).max(120),
   tagline: z.string().trim().min(1).max(300),
   summary: z.string().trim().min(1).max(2000),
+  problem_statement: z.string().trim().max(2000).optional().default(""),
+  solution_summary: z.string().trim().max(2000).optional().default(""),
+  contribution: z.string().trim().max(2000).optional().default(""),
+  architecture_diagram: z
+    .object({
+      nodes: z.array(architectureNodeSchema).max(20),
+      edges: z.array(architectureEdgeSchema).max(40),
+    })
+    .optional(),
+  screenshots: z
+    .array(
+      z.object({
+        url: z.string().trim().min(1).max(400),
+        caption: z.string().trim().max(200).optional(),
+      })
+    )
+    .max(12)
+    .optional()
+    .default([]),
   tech_stack: z.array(z.string().trim().min(1).max(60)).max(30),
   features: z.array(z.string().trim().min(1).max(300)).max(20),
   metrics: z.array(z.object({ label: z.string().trim().max(60), value: z.string().trim().max(80) })).max(6),
@@ -236,6 +271,11 @@ export async function saveProjectAction(input: z.infer<typeof projectSchema>) {
       category: parsed.category,
       tagline: parsed.tagline,
       summary: parsed.summary,
+      problem_statement: parsed.problem_statement || null,
+      solution_summary: parsed.solution_summary || null,
+      contribution: parsed.contribution || null,
+      architecture_diagram: parsed.architecture_diagram ?? { nodes: [], edges: [] },
+      screenshots: parsed.screenshots ?? [],
       tech_stack: parsed.tech_stack,
       features: parsed.features,
       metrics: parsed.metrics,

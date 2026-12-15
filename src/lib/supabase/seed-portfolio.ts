@@ -7,6 +7,7 @@ import {
   leadershipData,
 } from "@/data/experience";
 import { certificationCatalog, patentCatalog } from "@/data/certifications";
+import { PROJECT_CASE_STUDY_DEFAULTS } from "@/data/project-case-studies";
 import { createSupabaseAdminClient } from "./admin";
 import { getSupabaseEnv } from "./config";
 
@@ -67,6 +68,13 @@ export async function seedPortfolioDatabase() {
       category: p.category,
       tagline: p.tagline,
       summary: p.summary,
+      problem_statement: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.problemStatement || null,
+      solution_summary: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.solutionSummary || null,
+      contribution: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.contribution || null,
+      architecture_diagram: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.architectureDiagram || {
+        nodes: [],
+        edges: [],
+      },
       tech_stack: p.techStack,
       features: p.features,
       metrics: p.metrics,
@@ -84,6 +92,13 @@ export async function seedPortfolioDatabase() {
       category: p.category,
       tagline: p.tagline,
       summary: p.summary,
+      problem_statement: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.problemStatement || null,
+      solution_summary: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.solutionSummary || null,
+      contribution: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.contribution || null,
+      architecture_diagram: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.architectureDiagram || {
+        nodes: [],
+        edges: [],
+      },
       tech_stack: p.techStack,
       features: p.features || [],
       metrics: [],
