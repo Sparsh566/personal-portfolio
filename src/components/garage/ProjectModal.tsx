@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { GarageProject } from "@/types";
 import { F1TelemetryViewer } from "./F1TelemetryViewer";
 
@@ -142,7 +143,14 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             STATUS: PRODUCTION ARCHIVE
           </span>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={`/projects/${project.id}`}
+              onClick={onClose}
+              className="px-4 py-2 bg-[#6366f1] hover:bg-[#4f46e5] text-white font-mono text-xs uppercase tracking-wider font-bold transition-all shadow-md shadow-[#6366f1]/25 border border-[#6366f1]"
+            >
+              FULL CASE STUDY &rarr;
+            </Link>
             {project.links.demo && (
               <a
                 href={project.links.demo}

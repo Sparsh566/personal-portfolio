@@ -13,17 +13,57 @@ import {
   patentCatalog as staticPatents,
 } from "@/data/certifications";
 import { externalLinks } from "@/data/links";
+import { PROJECT_CASE_STUDY_DEFAULTS } from "@/data/project-case-studies";
 import { getSupabaseEnv, isSupabaseConfigured } from "@/lib/supabase/config";
 import {
+  ArchitectureDiagramData,
   CertificationItem,
   ExperienceItem,
   FeaturedProject,
   GarageProject,
   PatentItem,
+  ProjectCaseStudy,
+  ProjectScreenshot,
   PublicPortfolioData,
   SiteSettingsData,
   SkillCategory,
 } from "@/types";
+
+function normalizeArchitectureDiagram(
+  raw: unknown,
+  fallback?: ArchitectureDiagramData
+): ArchitectureDiagramData {
+  if (
+    raw &&
+    typeof raw === "object" &&
+    "nodes" in raw &&
+    Array.isArray((raw as { nodes: unknown[] }).nodes) &&
+    (raw as { nodes: unknown[] }).nodes.length > 0
+  ) {
+    const typed = raw as ArchitectureDiagramData;
+    return {
+      nodes: typed.nodes,
+      edges: Array.isArray(typed.edges) ? typed.edges : [],
+    };
+  }
+  return fallback ?? { nodes: [], edges: [] };
+}
+
+function normalizeScreenshots(raw: unknown): ProjectScreenshot[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (item): item is ProjectScreenshot =>
+        Boolean(item) &&
+        typeof item === "object" &&
+        typeof (item as { url?: unknown }).url === "string" &&
+        (item as { url: string }).url.trim().length > 0
+    )
+    .map((item) => ({
+      url: item.url.trim(),
+      caption: typeof item.caption === "string" ? item.caption.trim() : undefined,
+    }));
+}
 
 export function getStaticFallbackPortfolio(): PublicPortfolioData {
   return {
@@ -51,8 +91,24 @@ export function getStaticFallbackPortfolio(): PublicPortfolioData {
       stats: siteConfig.stats,
       navItems: siteConfig.navItems,
     },
-    featuredProjects: staticFeatured,
-    otherProjects: staticGarage,
+    featuredProjects: staticFeatured.map((p) => ({
+      ...p,
+      problemStatement: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.problemStatement,
+      solutionSummary: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.solutionSummary,
+      contribution: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.contribution,
+      architectureDiagram: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.architectureDiagram,
+      screenshots: [],
+      projectStatus: "deployed",
+    })),
+    otherProjects: staticGarage.map((p) => ({
+      ...p,
+      problemStatement: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.problemStatement,
+      solutionSummary: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.solutionSummary,
+      contribution: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.contribution,
+      architectureDiagram: PROJECT_CASE_STUDY_DEFAULTS[p.id]?.architectureDiagram,
+      screenshots: [],
+      projectStatus: "deployed",
+    })),
     skillCategories: staticSkills,
     internships: staticInternships,
     leadership: staticLeadership,
@@ -163,43 +219,83 @@ export async function getPublicPortfolioData(): Promise<PublicPortfolioData> {
       projRows.length > 0
         ? projRows
             .filter((p) => p.is_featured)
-            .map((p, idx) => ({
-              id: p.slug,
-              callsign: `PROJECT 0${idx + 1}`,
-              title: p.title,
-              category: p.category,
-              sector: `PROJECT 0${idx + 1}`,
-              tagline: p.tagline,
-              summary: p.summary,
-              techStack: Array.isArray(p.tech_stack) ? p.tech_stack : [],
-              features: Array.isArray(p.features) ? p.features : [],
-              achievement: p.achievement || undefined,
-              links:
-                p.links && typeof p.links === "object" ? p.links : {},
-              metrics: Array.isArray(p.metrics) ? p.metrics : [],
-            }))
+            .map((p, idx) => {
+              const defaults = PROJECT_CASE_STUDY_DEFAULTS[p.slug];
+              return {
+                id: p.slug,
+                callsign: `PROJECT 0${idx + 1}`,
+                title: p.title,
+                category: p.category,
+                sector: `PROJECT 0${idx + 1}`,
+                tagline: p.tagline,
+                summary: p.summary,
+                problemStatement:
+                  p.problem_statement?.trim() || defaults?.problemStatement,
+                solutionSummary:
+                  p.solution_summary?.trim() || defaults?.solutionSummary,
+                contribution:
+                  p.contribution?.trim() || defaults?.contribution,
+                architectureDiagram: normalizeArchitectureDiagram(
+                  p.architecture_diagram,
+                  defaults?.architectureDiagram
+                ),
+                screenshots: normalizeScreenshots(p.screenshots),
+                projectStatus:
+                  p.project_status === "prototype" ||
+                  p.project_status === "in_development" ||
+                  p.project_status === "deployed"
+                    ? p.project_status
+                    : "deployed",
+                techStack: Array.isArray(p.tech_stack) ? p.tech_stack : [],
+                features: Array.isArray(p.features) ? p.features : [],
+                achievement: p.achievement || undefined,
+                links:
+                  p.links && typeof p.links === "object" ? p.links : {},
+                metrics: Array.isArray(p.metrics) ? p.metrics : [],
+              };
+            })
         : fallback.featuredProjects;
 
     const otherProjects: GarageProject[] =
       projRows.length > 0
         ? projRows
             .filter((p) => !p.is_featured)
-            .map((p) => ({
-              id: p.slug,
-              title: p.title,
-              category: p.category,
-              tagline: p.tagline,
-              summary: p.summary,
-              techStack: Array.isArray(p.tech_stack) ? p.tech_stack : [],
-              features: Array.isArray(p.features) ? p.features : [],
-              patentId: p.patent_id || undefined,
-              links:
-                p.links && typeof p.links === "object" ? p.links : {},
-              specialType:
-                p.special_type === "f1-telemetry" || p.special_type === "patent"
-                  ? p.special_type
-                  : "standard",
-            }))
+            .map((p) => {
+              const defaults = PROJECT_CASE_STUDY_DEFAULTS[p.slug];
+              return {
+                id: p.slug,
+                title: p.title,
+                category: p.category,
+                tagline: p.tagline,
+                summary: p.summary,
+                problemStatement:
+                  p.problem_statement?.trim() || defaults?.problemStatement,
+                solutionSummary:
+                  p.solution_summary?.trim() || defaults?.solutionSummary,
+                contribution:
+                  p.contribution?.trim() || defaults?.contribution,
+                architectureDiagram: normalizeArchitectureDiagram(
+                  p.architecture_diagram,
+                  defaults?.architectureDiagram
+                ),
+                screenshots: normalizeScreenshots(p.screenshots),
+                projectStatus:
+                  p.project_status === "prototype" ||
+                  p.project_status === "in_development" ||
+                  p.project_status === "deployed"
+                    ? p.project_status
+                    : "deployed",
+                techStack: Array.isArray(p.tech_stack) ? p.tech_stack : [],
+                features: Array.isArray(p.features) ? p.features : [],
+                patentId: p.patent_id || undefined,
+                links:
+                  p.links && typeof p.links === "object" ? p.links : {},
+                specialType:
+                  p.special_type === "f1-telemetry" || p.special_type === "patent"
+                    ? p.special_type
+                    : "standard",
+              };
+            })
         : fallback.otherProjects;
 
     const skillRows = skillsRes.data || [];
@@ -308,4 +404,76 @@ export async function getPublicPortfolioData(): Promise<PublicPortfolioData> {
   } catch {
     return fallback;
   }
+}
+
+function toCaseStudyList(portfolio: PublicPortfolioData): ProjectCaseStudy[] {
+  const featured: ProjectCaseStudy[] = portfolio.featuredProjects.map((p) => ({
+    slug: p.id,
+    title: p.title,
+    category: p.category,
+    tagline: p.tagline,
+    summary: p.summary,
+    problemStatement: p.problemStatement,
+    solutionSummary: p.solutionSummary,
+    contribution: p.contribution,
+    techStack: p.techStack,
+    features: p.features,
+    metrics: p.metrics,
+    architectureDiagram: p.architectureDiagram ?? { nodes: [], edges: [] },
+    screenshots: p.screenshots ?? [],
+    links: p.links,
+    achievement: p.achievement,
+    specialType: "standard",
+    projectStatus: p.projectStatus ?? "deployed",
+    isFeatured: true,
+  }));
+
+  const other: ProjectCaseStudy[] = portfolio.otherProjects.map((p) => ({
+    slug: p.id,
+    title: p.title,
+    category: p.category,
+    tagline: p.tagline,
+    summary: p.summary,
+    problemStatement: p.problemStatement,
+    solutionSummary: p.solutionSummary,
+    contribution: p.contribution,
+    techStack: p.techStack,
+    features: p.features ?? [],
+    metrics: [],
+    architectureDiagram: p.architectureDiagram ?? { nodes: [], edges: [] },
+    screenshots: p.screenshots ?? [],
+    links: p.links,
+    patentId: p.patentId,
+    specialType: p.specialType ?? "standard",
+    projectStatus: p.projectStatus ?? "deployed",
+    isFeatured: false,
+  }));
+
+  return [...featured, ...other];
+}
+
+export async function getAllPublishedProjectSlugs(): Promise<string[]> {
+  const portfolio = await getPublicPortfolioData();
+  return toCaseStudyList(portfolio).map((p) => p.slug);
+}
+
+export async function getPublishedProjectCaseStudy(slug: string): Promise<{
+  project: ProjectCaseStudy;
+  relatedProjects: ProjectCaseStudy[];
+  resumeUrl: string;
+} | null> {
+  const portfolio = await getPublicPortfolioData();
+  const all = toCaseStudyList(portfolio);
+  const project = all.find((p) => p.slug === slug);
+  if (!project) return null;
+
+  const relatedProjects = all
+    .filter((p) => p.slug !== slug)
+    .slice(0, 3);
+
+  return {
+    project,
+    relatedProjects,
+    resumeUrl: portfolio.resumeUrl,
+  };
 }

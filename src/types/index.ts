@@ -3,6 +3,38 @@ export interface ProjectLink {
   url: string;
 }
 
+export type ArchitectureLayer =
+  | "client"
+  | "api"
+  | "ai"
+  | "data"
+  | "infra"
+  | "external";
+
+export interface ArchitectureNode {
+  id: string;
+  label: string;
+  layer: ArchitectureLayer;
+  summary: string;
+  tech?: string;
+}
+
+export interface ArchitectureEdge {
+  from: string;
+  to: string;
+  label?: string;
+}
+
+export interface ArchitectureDiagramData {
+  nodes: ArchitectureNode[];
+  edges: ArchitectureEdge[];
+}
+
+export interface ProjectScreenshot {
+  url: string;
+  caption?: string;
+}
+
 export interface FeaturedProject {
   id: string;
   callsign: string;
@@ -11,6 +43,12 @@ export interface FeaturedProject {
   sector: string;
   tagline: string;
   summary: string;
+  problemStatement?: string;
+  solutionSummary?: string;
+  contribution?: string;
+  architectureDiagram?: ArchitectureDiagramData;
+  screenshots?: ProjectScreenshot[];
+  projectStatus?: "prototype" | "in_development" | "deployed";
   techStack: string[];
   features: string[];
   achievement?: string;
@@ -30,6 +68,12 @@ export interface GarageProject {
   category: string;
   tagline: string;
   summary: string;
+  problemStatement?: string;
+  solutionSummary?: string;
+  contribution?: string;
+  architectureDiagram?: ArchitectureDiagramData;
+  screenshots?: ProjectScreenshot[];
+  projectStatus?: "prototype" | "in_development" | "deployed";
   techStack: string[];
   features?: string[];
   patentId?: string;
@@ -38,6 +82,29 @@ export interface GarageProject {
     github?: string;
   };
   specialType?: "f1-telemetry" | "patent" | "standard";
+}
+
+export interface ProjectCaseStudy {
+  slug: string;
+  title: string;
+  category: string;
+  tagline: string;
+  summary: string;
+  problemStatement?: string;
+  solutionSummary?: string;
+  contribution?: string;
+  techStack: string[];
+  features: string[];
+  metrics: { label: string; value: string }[];
+  architectureDiagram: ArchitectureDiagramData;
+  screenshots: ProjectScreenshot[];
+  links: { demo?: string; github?: string };
+  patentId?: string;
+  achievement?: string;
+  specialType: "f1-telemetry" | "patent" | "standard";
+  projectStatus: "prototype" | "in_development" | "deployed";
+  isFeatured: boolean;
+  updatedAt?: string;
 }
 
 export interface SkillCategory {
@@ -237,9 +304,14 @@ export interface CmsProjectRecord {
   category: string;
   tagline: string;
   summary: string;
+  problem_statement?: string | null;
+  solution_summary?: string | null;
+  contribution?: string | null;
   tech_stack: string[];
   features: string[];
   metrics: { label: string; value: string }[];
+  architecture_diagram?: ArchitectureDiagramData | null;
+  screenshots?: ProjectScreenshot[] | null;
   links: { demo?: string; github?: string };
   patent_id: string | null;
   achievement: string | null;
