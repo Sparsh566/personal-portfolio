@@ -665,7 +665,7 @@ export function AdminLinksTab({
                   rel="noopener noreferrer"
                   className="hover:text-[#10b981] underline underline-offset-4"
                 >
-                  Test route before saving (?test=1) &nearr;
+                  Test route before saving (?test=1) &#8599;
                 </a>
                 <span>Bot &amp; admin filtered</span>
               </div>

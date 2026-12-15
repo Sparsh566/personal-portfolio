@@ -100,7 +100,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                 rel="noopener noreferrer"
                 className="px-3 py-1.5 border border-[#1a1c2e] hover:border-[#818cf8] text-[#cbd5e1] hover:text-white bg-[#050508] transition-colors hidden sm:inline-block"
               >
-                GITHUB &nearr;
+                GITHUB &#8599;
               </a>
             )}
             {project.links.demo && (
@@ -110,7 +110,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                 rel="noopener noreferrer"
                 className="px-3.5 py-1.5 bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold transition-colors"
               >
-                LIVE DEMO &nearr;
+                LIVE DEMO &#8599;
               </a>
             )}
           </div>
@@ -168,7 +168,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 bg-[#6366f1] hover:bg-[#4f46e5] text-white font-bold uppercase tracking-wider transition-colors shadow-md shadow-[#6366f1]/25"
               >
-                OPEN LIVE DEPLOYMENT &nearr;
+                OPEN LIVE DEPLOYMENT &#8599;
               </a>
             )}
             {project.links.github && (
@@ -178,7 +178,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 border border-[#2b2e4a] hover:border-[#6366f1] text-[#f8fafc] bg-[#050508] font-bold uppercase tracking-wider transition-colors"
               >
-                VIEW SOURCE ON GITHUB &nearr;
+                VIEW SOURCE ON GITHUB &#8599;
               </a>
             )}
             <Link

@@ -408,7 +408,7 @@ export function AdminDashboard() {
               target="_blank"
               className="px-3.5 py-2 border border-[#6366f1]/60 hover:bg-[#6366f1] text-white bg-[#0a0b12] transition-colors"
             >
-              VIEW WEBSITE &nearr;
+              VIEW WEBSITE &#8599;
             </Link>
             <button
               type="button"

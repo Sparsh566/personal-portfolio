@@ -703,7 +703,7 @@ export function CmsProjectsTab({ projects, onRefresh }: CmsProjectsTabProps) {
                   target="_blank"
                   className="px-3 py-1 border border-[#1a1c2e] hover:border-[#10b981] text-[#10b981]"
                 >
-                  VIEW CASE STUDY &nearr;
+                  VIEW CASE STUDY &#8599;
                 </Link>
                 <button
                   type="button"
